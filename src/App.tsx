@@ -1,4 +1,4 @@
-import { FormEvent, ReactNode, useMemo, useState } from "react";
+﻿import { FormEvent, ReactNode, useMemo, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -39,6 +39,7 @@ import {
   X,
 } from "lucide-react";
 import heroImage from "./assets/vista-fleet-hero.png";
+import panelco3Logo from "./assets/panelco3-logo.png";
 
 type Role = "Administrator" | "Personnel";
 type View = "dashboard" | "availability" | "monitoring" | "management" | "users" | "settings";
@@ -93,7 +94,7 @@ function Brand({ light = false }: { light?: boolean }) {
   return (
     <div className={`brand ${light ? "brand--light" : ""}`}>
       <span className="brand-mark">
-        <CarFront size={20} strokeWidth={2.4} />
+        <img src={panelco3Logo} alt="PANELCO III" />
       </span>
       <span>
         <b>PANELCO III</b>
@@ -120,11 +121,11 @@ function Landing({ onLogin }: { onLogin: () => void }) {
             About VISTA
           </a>
           <button className="mobile-login" onClick={onLogin}>
-            Staff login
+            Login
           </button>
         </nav>
         <button className="nav-login" onClick={onLogin}>
-          Staff login <ArrowUpRight size={15} />
+          Login <ArrowUpRight size={15} />
         </button>
         <button
           className="menu-button"
@@ -164,7 +165,7 @@ function Landing({ onLogin }: { onLogin: () => void }) {
         </div>
         <div className="hero-status-card">
           <div className="live-pill">
-            <span /> Fleet status · Live
+            <span /> Fleet status Â· Live
           </div>
           <div className="status-number">
             24 <small>/ 32 vehicles ready</small>
@@ -192,7 +193,7 @@ function Landing({ onLogin }: { onLogin: () => void }) {
             <em>More certainty.</em>
           </h2>
           <p>
-            VISTA gives every department a shared, accurate view of the fleet—from the first booking
+            VISTA gives every department a shared, accurate view of the fleetâ€”from the first booking
             request to the moment a vehicle returns.
           </p>
         </div>
@@ -361,7 +362,7 @@ function Login({ onBack, onSuccess }: { onBack: () => void; onSuccess: (role: Ro
             </button>
           </form>
           <p className="secure-note">
-            <ShieldCheck size={14} /> Protected internal system · Authorized personnel only
+            <ShieldCheck size={14} /> Protected internal system Â· Authorized personnel only
           </p>
         </div>
       </section>
@@ -537,7 +538,7 @@ function Dashboard() {
         <article className="panel activity-panel">
           <div className="panel-heading">
             <div>
-              <span className="panel-eyebrow">Today · 18 June</span>
+              <span className="panel-eyebrow">Today Â· 18 June</span>
               <h3>Vehicle activity</h3>
             </div>
             <button className="link-button">
@@ -549,21 +550,21 @@ function Dashboard() {
               [
                 "Toyota HiAce Commuter",
                 "SAB 2147",
-                "Head Office → San Miguel District",
+                "Head Office â†’ San Miguel District",
                 "Departed",
                 "08:15 AM",
               ],
               [
                 "Isuzu D-Max LS",
                 "CBN 8342",
-                "Operations → North Substation",
+                "Operations â†’ North Substation",
                 "In transit",
                 "09:40 AM",
               ],
               [
                 "Toyota Innova",
                 "NCP 5271",
-                "Head Office → Cabanatuan City",
+                "Head Office â†’ Cabanatuan City",
                 "Scheduled",
                 "01:30 PM",
               ],
@@ -579,7 +580,7 @@ function Dashboard() {
                 <div>
                   <b>{v[0]}</b>
                   <small>
-                    {v[1]} · {v[2]}
+                    {v[1]} Â· {v[2]}
                   </small>
                 </div>
                 <span className={`status status--${v[3].toLowerCase().replace(" ", "-")}`}>
@@ -821,7 +822,7 @@ function Monitoring() {
           {[
             [
               "Isuzu D-Max LS",
-              "CBN 8342 · Roberto Dela Cruz",
+              "CBN 8342 Â· Roberto Dela Cruz",
               "North Substation",
               "09:40 AM",
               "02:30 PM",
@@ -829,7 +830,7 @@ function Monitoring() {
             ],
             [
               "Toyota HiAce Commuter",
-              "SAB 2147 · Miguel Santos",
+              "SAB 2147 Â· Miguel Santos",
               "San Miguel District",
               "08:15 AM",
               "04:00 PM",
@@ -837,7 +838,7 @@ function Monitoring() {
             ],
             [
               "Nissan Urvan Premium",
-              "VCB 9321 · Antonio Reyes",
+              "VCB 9321 Â· Antonio Reyes",
               "Cabanatuan City",
               "07:20 AM",
               "03:30 PM",
@@ -910,7 +911,7 @@ function Management() {
               <p>
                 <b>{v.name}</b>
                 <small>
-                  {v.plate} · {v.type}
+                  {v.plate} Â· {v.type}
                 </small>
               </p>
             </span>
@@ -1003,7 +1004,7 @@ function SettingsPage() {
           <span className="profile-avatar">JD</span>
           <div>
             <h3>Janine Dela Cruz</h3>
-            <p>Fleet Administrator · General Services</p>
+            <p>Fleet Administrator Â· General Services</p>
             <button>Change photo</button>
           </div>
         </div>
@@ -1059,7 +1060,7 @@ function SettingsPage() {
 }
 
 const viewTitles: Record<View, [string, string]> = {
-  dashboard: ["Good morning, Janine", "Here’s what’s happening with your fleet today."],
+  dashboard: ["Good morning, Janine", "Hereâ€™s whatâ€™s happening with your fleet today."],
   availability: ["Vehicle availability", "Schedule the right vehicle for your next trip."],
   monitoring: ["Vehicle monitoring", "Track active trips and vehicle movements."],
   management: ["Vehicle management", "Keep every fleet record accurate and up to date."],
@@ -1157,7 +1158,7 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
             <div className="global-search">
               <Search size={17} />
               <input placeholder="Search anything..." />
-              <kbd>⌘ K</kbd>
+              <kbd>âŒ˜ K</kbd>
             </div>
             <div className="menu-anchor">
               <button
@@ -1181,7 +1182,7 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
                       <CalendarCheck2 />
                     </span>
                     <b>
-                      New booking request<small>Engineering · 4 minutes ago</small>
+                      New booking request<small>Engineering Â· 4 minutes ago</small>
                     </b>
                   </p>
                   <p>
@@ -1189,7 +1190,7 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
                       <Wrench />
                     </span>
                     <b>
-                      Maintenance due soon<small>Isuzu D-Max · Tomorrow</small>
+                      Maintenance due soon<small>Isuzu D-Max Â· Tomorrow</small>
                     </b>
                   </p>
                 </div>
