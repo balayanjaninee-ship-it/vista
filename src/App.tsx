@@ -1,4 +1,4 @@
-﻿import { FormEvent, ReactNode, useMemo, useState } from "react";
+import { Component, FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,14 +13,20 @@ import {
   CircleUserRound,
   ClipboardCheck,
   Clock3,
+  Database,
   Download,
   Eye,
   EyeOff,
+  Flag,
+  Files,
   Fuel,
   Gauge,
+  Gem,
+  Heart,
   KeyRound,
   LayoutDashboard,
   Leaf,
+  Lightbulb,
   LogOut,
   MapPin,
   Menu,
@@ -33,12 +39,15 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Target,
   UserRound,
   Users,
   Wrench,
   X,
 } from "lucide-react";
 import heroImage from "./assets/vista-fleet-hero.png";
+import VehicleAvailability from "./VehicleAvailability";
+import VehicleMonitoring from "./VehicleMonitoring";
 import panelco3Logo from "./assets/panelco3-logo.png";
 
 type Role = "Administrator" | "Personnel";
@@ -165,7 +174,7 @@ function Landing({ onLogin }: { onLogin: () => void }) {
         </div>
         <div className="hero-status-card">
           <div className="live-pill">
-            <span /> Fleet status Â· Live
+            <span /> Fleet status · Live
           </div>
           <div className="status-number">
             24 <small>/ 32 vehicles ready</small>
@@ -193,46 +202,158 @@ function Landing({ onLogin }: { onLogin: () => void }) {
             <em>More certainty.</em>
           </h2>
           <p>
-            VISTA gives every department a shared, accurate view of the fleetâ€”from the first booking
+            VISTA gives every department a shared, accurate view of the fleet from the first booking
             request to the moment a vehicle returns.
           </p>
         </div>
-        <div className="feature-grid" id="capabilities">
-          <article className="feature-card feature-card--gold">
-            <span className="feature-index">01</span>
-            <CalendarCheck2 size={28} />
-            <h3>Schedule with confidence</h3>
+        <div className="capabilities-intro capabilities-premium">
+          <span className="capabilities-premium__label">01 / WHAT VISTA OFFERS</span>
+          <h2 className="capabilities-premium__heading">
+            Everything your fleet needs.
+            <br />
+            One connected platform.
+          </h2>
+          <p className="capabilities-premium__desc">
+            From vehicle scheduling to maintenance records, VISTA brings essential fleet operations
+            together in one organized platform.
+          </p>
+        </div>
+        <div className="capabilities-showcase" id="capabilities">
+          <article className="capability-featured">
+            <span className="capability-featured__num">01</span>
+            <div className="capability-featured__icon">
+              <CalendarDays size={28} />
+            </div>
+            <h3>VEHICLE SCHEDULING</h3>
             <p>
-              See availability instantly, prevent booking conflicts, and prepare trip documents in
-              one guided flow.
+              Organize vehicle schedules and reservations to avoid conflicts and coordinate vehicle
+              usage across departments.
             </p>
-            <span className="feature-arrow">
-              <ArrowUpRight />
-            </span>
+            <span className="capability-featured__arrow">?</span>
           </article>
-          <article className="feature-card feature-card--lime">
-            <span className="feature-index">02</span>
-            <Radar size={28} />
-            <h3>Stay in the know</h3>
+          {[
+            ["02", "VEHICLE AVAILABILITY", "Check vehicle availability and status before borrowing. Identify available vehicles, including those assigned to other departments.", CarFront],
+            ["03", "DIGITAL DOCUMENTATION", "Prepare, preview, and print essential vehicle documents, including the Daily Driver's Trip Ticket, Daily Vehicle Inspection Checklist, Four-View Vehicle Sketch, and Gate Pass.", Files],
+            ["04", "TRIP MONITORING", "Monitor vehicle departures, returns, active trips, overdue trips, and completed trip records.", Route],
+            ["05", "MAINTENANCE MANAGEMENT", "Organize maintenance schedules, service records, and repair history while keeping track of vehicles undergoing maintenance.", Wrench],
+            ["06", "CENTRALIZED RECORDKEEPING", "Keep vehicle information, schedules, documentation, trip records, and maintenance history organized in one accessible platform.", Database],
+          ].map(([num, title, desc, Icon]) => (
+            <article className="capability-support" key={title as string}>
+              <span className="capability-support__num">{num as string}</span>
+              <div className="capability-support__icon">
+                {(() => {
+                  const I = Icon as React.ComponentType<{ size?: number }>;
+                  return <I size={18} />;
+                })()}
+              </div>
+              <h3>{title as string}</h3>
+              <p>{desc as string}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="about-vista-section" id="about">
+        <div className="about-premium-intro">
+          <div className="about-premium-intro__left">
+            <span className="about-premium-label">02 / ABOUT VISTA</span>
+            <h2 className="about-premium-heading">
+              More than vehicle records.
+              <br />
+              A smarter way to manage operations.
+            </h2>
+          </div>
+          <div className="about-premium-intro__right">
             <p>
-              Track departures, returns, destinations, and driver status across the entire fleet.
+              VISTA (Vehicle Information, Scheduling, Tracking, and Administration) is a
+              centralized vehicle management platform designed for PANELCO III.
             </p>
-            <span className="feature-arrow">
-              <ArrowUpRight />
-            </span>
-          </article>
-          <article className="feature-card feature-card--olive" id="about">
-            <span className="feature-index">03</span>
-            <Gauge size={28} />
-            <h3>Make smarter decisions</h3>
             <p>
-              Turn daily fleet activity into clear insights for utilization, maintenance, and
-              planning.
+              It aims to improve how company vehicles are organized, monitored, and maintained by
+              bringing essential vehicle information and operational records into one accessible
+              system.
             </p>
-            <span className="feature-arrow">
-              <ArrowUpRight />
-            </span>
-          </article>
+            <p>
+              From checking vehicle availability and organizing schedules to preparing required
+              documents, monitoring trips, and managing maintenance records, VISTA provides a more
+              structured approach to everyday vehicle operations.
+            </p>
+            <p>
+              By reducing reliance on scattered records and manual information retrieval, VISTA aims
+              to support better coordination, improved recordkeeping, and more efficient fleet
+              management.
+            </p>
+          </div>
+        </div>
+
+        <div className="about-premium-image">
+          <img src={heroImage} alt="PANELCO III fleet vehicle" />
+        </div>
+
+        <div className="about-premium-drives">
+          <div className="about-premium-drives__header">
+            <h3 className="about-premium-drives__title">WHAT DRIVES VISTA</h3>
+            <p className="about-premium-drives__subtitle">
+              Our foundation, direction, and guiding principles.
+            </p>
+          </div>
+          <div className="about-premium-drives__cols">
+            <div className="about-premium-drive">
+              <div className="about-premium-drive__icon">
+                <Flag size={28} />
+              </div>
+              <span className="about-premium-drive__num">01</span>
+              <h4>MISSION</h4>
+              <span className="about-premium-drive__divider" />
+              <p>
+                To streamline vehicle-related processes through accessible digital tools, organized
+                documentation, accurate monitoring, and efficient maintenance record management.
+              </p>
+            </div>
+            <div className="about-premium-drive__sep" />
+            <div className="about-premium-drive">
+              <div className="about-premium-drive__icon">
+                <Lightbulb size={28} />
+              </div>
+              <span className="about-premium-drive__num">02</span>
+              <h4>VISION</h4>
+              <span className="about-premium-drive__divider" />
+              <p>
+                To become a reliable and efficient vehicle management platform that supports
+                organized operations, responsible vehicle utilization, and better fleet
+                administration within PANELCO III.
+              </p>
+            </div>
+            <div className="about-premium-drive__sep" />
+            <div className="about-premium-drive">
+              <div className="about-premium-drive__icon">
+                <Gem size={28} />
+              </div>
+              <span className="about-premium-drive__num">03</span>
+              <h4>VALUES</h4>
+              <span className="about-premium-drive__divider" />
+              <p>Accountability, Efficiency, Organization, and Accessibility.</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="about-premium-objectives">
+          <h4 className="about-premium-objectives__heading">OUR OBJECTIVES</h4>
+          <div className="about-premium-objectives__grid">
+            {[
+              "Centralize vehicle information and operational records.",
+              "Improve vehicle availability checking and scheduling.",
+              "Simplify preparation and retrieval of vehicle documents.",
+              "Monitor vehicle usage, departures, and returns.",
+              "Organize vehicle maintenance and repair history.",
+              "Support better coordination among departments.",
+            ].map((obj, i) => (
+              <div className="about-premium-objective" key={obj}>
+                <span className="about-premium-objective__num">0{i + 1}</span>
+                <p>{obj}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -362,7 +483,7 @@ function Login({ onBack, onSuccess }: { onBack: () => void; onSuccess: (role: Ro
             </button>
           </form>
           <p className="secure-note">
-            <ShieldCheck size={14} /> Protected internal system Â· Authorized personnel only
+            <ShieldCheck size={14} /> Protected internal system · Authorized personnel only
           </p>
         </div>
       </section>
@@ -538,7 +659,7 @@ function Dashboard() {
         <article className="panel activity-panel">
           <div className="panel-heading">
             <div>
-              <span className="panel-eyebrow">Today Â· 18 June</span>
+              <span className="panel-eyebrow">Today � 18 June</span>
               <h3>Vehicle activity</h3>
             </div>
             <button className="link-button">
@@ -550,21 +671,21 @@ function Dashboard() {
               [
                 "Toyota HiAce Commuter",
                 "SAB 2147",
-                "Head Office â†’ San Miguel District",
+                "Head Office → San Miguel District",
                 "Departed",
                 "08:15 AM",
               ],
               [
                 "Isuzu D-Max LS",
                 "CBN 8342",
-                "Operations â†’ North Substation",
+                "Operations → North Substation",
                 "In transit",
                 "09:40 AM",
               ],
               [
                 "Toyota Innova",
                 "NCP 5271",
-                "Head Office â†’ Cabanatuan City",
+                "Head Office → Cabanatuan City",
                 "Scheduled",
                 "01:30 PM",
               ],
@@ -580,7 +701,7 @@ function Dashboard() {
                 <div>
                   <b>{v[0]}</b>
                   <small>
-                    {v[1]} Â· {v[2]}
+                    {v[1]} · {v[2]}
                   </small>
                 </div>
                 <span className={`status status--${v[3].toLowerCase().replace(" ", "-")}`}>
@@ -679,197 +800,6 @@ function Metric({
   );
 }
 
-function Availability() {
-  const [selected, setSelected] = useState("Toyota HiAce Commuter");
-  const [search, setSearch] = useState("");
-  const filtered = vehicles.filter(
-    (v) =>
-      v.name.toLowerCase().includes(search.toLowerCase()) ||
-      v.plate.toLowerCase().includes(search.toLowerCase()),
-  );
-  return (
-    <>
-      <div className="wizard-strip">
-        {["Select vehicle", "Set schedule", "Trip documents", "Review & print"].map((step, i) => (
-          <div className={i === 0 ? "active" : ""} key={step}>
-            <span>{i === 0 ? <Check size={15} /> : i + 1}</span>
-            <p>
-              <small>STEP 0{i + 1}</small>
-              <b>{step}</b>
-            </p>
-          </div>
-        ))}
-      </div>
-      <section className="panel content-panel">
-        <div className="content-title">
-          <div>
-            <span className="panel-eyebrow">Step 1 of 4</span>
-            <h2>Choose a vehicle</h2>
-            <p>Find the right available vehicle for your upcoming trip.</p>
-          </div>
-          <div className="availability-count">
-            <CheckCircle2 />
-            <span>
-              <b>24 vehicles</b>
-              <small>available today</small>
-            </span>
-          </div>
-        </div>
-        <div className="toolbar">
-          <div className="search-field">
-            <Search size={17} />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search vehicle or plate number..."
-            />
-          </div>
-          <button>
-            <SlidersHorizontal size={16} /> All departments <ChevronDown size={14} />
-          </button>
-          <button>
-            Vehicle type <ChevronDown size={14} />
-          </button>
-        </div>
-        <div className="vehicle-cards">
-          {filtered.map((v) => (
-            <button
-              className={`vehicle-card ${selected === v.name ? "selected" : ""}`}
-              onClick={() => setSelected(v.name)}
-              key={v.plate}
-            >
-              <div className="vehicle-card-visual">
-                <span>{v.image}</span>
-                <i className={`status status--${v.status.toLowerCase().replace(" ", "-")}`}>
-                  {v.status}
-                </i>
-              </div>
-              <div className="vehicle-card-info">
-                <span>{v.type}</span>
-                <h3>{v.name}</h3>
-                <p>{v.plate}</p>
-                <div>
-                  <small>
-                    <Gauge size={14} /> {v.distance}
-                  </small>
-                  <small>
-                    <Fuel size={14} /> Diesel
-                  </small>
-                </div>
-              </div>
-              <i className="selection-check">
-                <Check size={14} />
-              </i>
-            </button>
-          ))}
-        </div>
-        <div className="panel-footer">
-          <span>
-            <b>{selected}</b> selected
-          </span>
-          <button className="button button--primary">
-            Continue to schedule <ArrowRight size={17} />
-          </button>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function Monitoring() {
-  return (
-    <>
-      <section className="monitor-banner">
-        <div>
-          <span className="live-pill">
-            <span /> Live fleet monitoring
-          </span>
-          <h2>3 vehicles are currently on the road</h2>
-          <p>All active trips are operating within their scheduled time.</p>
-        </div>
-        <div className="monitor-map">
-          <i className="route-line" />
-          <span style={{ left: "14%", top: "58%" }}>A</span>
-          <span style={{ left: "48%", top: "30%" }}>B</span>
-          <span style={{ left: "78%", top: "61%" }}>C</span>
-        </div>
-      </section>
-      <section className="panel content-panel">
-        <div className="panel-heading">
-          <div>
-            <span className="panel-eyebrow">Active trips</span>
-            <h3>Vehicles on the road</h3>
-          </div>
-          <div className="toolbar compact">
-            <div className="search-field">
-              <Search size={16} />
-              <input placeholder="Search active trips..." />
-            </div>
-            <button>
-              <SlidersHorizontal size={15} /> Filters
-            </button>
-          </div>
-        </div>
-        <div className="monitor-table table">
-          <div className="table-head">
-            <span>Vehicle / driver</span>
-            <span>Destination</span>
-            <span>Departed</span>
-            <span>Expected return</span>
-            <span>Status</span>
-            <span />
-          </div>
-          {[
-            [
-              "Isuzu D-Max LS",
-              "CBN 8342 Â· Roberto Dela Cruz",
-              "North Substation",
-              "09:40 AM",
-              "02:30 PM",
-              "In transit",
-            ],
-            [
-              "Toyota HiAce Commuter",
-              "SAB 2147 Â· Miguel Santos",
-              "San Miguel District",
-              "08:15 AM",
-              "04:00 PM",
-              "On schedule",
-            ],
-            [
-              "Nissan Urvan Premium",
-              "VCB 9321 Â· Antonio Reyes",
-              "Cabanatuan City",
-              "07:20 AM",
-              "03:30 PM",
-              "Returning",
-            ],
-          ].map((v) => (
-            <div className="table-row" key={v[1]}>
-              <span>
-                <b>{v[0]}</b>
-                <small>{v[1]}</small>
-              </span>
-              <span>
-                <MapPin size={15} />
-                {v[2]}
-              </span>
-              <span>{v[3]}</span>
-              <span>{v[4]}</span>
-              <span>
-                <i className={`status status--${v[5].toLowerCase().replace(" ", "-")}`}>{v[5]}</i>
-              </span>
-              <button className="icon-button">
-                <MoreHorizontal />
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-    </>
-  );
-}
-
 function Management() {
   return (
     <section className="panel content-panel">
@@ -911,7 +841,7 @@ function Management() {
               <p>
                 <b>{v.name}</b>
                 <small>
-                  {v.plate} Â· {v.type}
+                  {v.plate} · {v.type}
                 </small>
               </p>
             </span>
@@ -1004,7 +934,7 @@ function SettingsPage() {
           <span className="profile-avatar">JD</span>
           <div>
             <h3>Janine Dela Cruz</h3>
-            <p>Fleet Administrator Â· General Services</p>
+            <p>Fleet Administrator · General Services</p>
             <button>Change photo</button>
           </div>
         </div>
@@ -1060,7 +990,7 @@ function SettingsPage() {
 }
 
 const viewTitles: Record<View, [string, string]> = {
-  dashboard: ["Good morning, Janine", "Hereâ€™s whatâ€™s happening with your fleet today."],
+  dashboard: ["Good morning, Janine", "Here's what's happening with your fleet today."],
   availability: ["Vehicle availability", "Schedule the right vehicle for your next trip."],
   monitoring: ["Vehicle monitoring", "Track active trips and vehicle movements."],
   management: ["Vehicle management", "Keep every fleet record accurate and up to date."],
@@ -1073,6 +1003,11 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
   const allowedNav = useMemo(
     () => navigation.filter((n) => role === "Administrator" || !n.adminOnly),
     [role],
@@ -1158,7 +1093,10 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
             <div className="global-search">
               <Search size={17} />
               <input placeholder="Search anything..." />
-              <kbd>âŒ˜ K</kbd>
+              <kbd>⌘ K</kbd>
+            </div>
+            <div className="live-clock">
+              {now.toLocaleTimeString()} · {now.toLocaleDateString()}
             </div>
             <div className="menu-anchor">
               <button
@@ -1182,7 +1120,7 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
                       <CalendarCheck2 />
                     </span>
                     <b>
-                      New booking request<small>Engineering Â· 4 minutes ago</small>
+                      New booking request<small>Engineering · 4 minutes ago</small>
                     </b>
                   </p>
                   <p>
@@ -1190,7 +1128,7 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
                       <Wrench />
                     </span>
                     <b>
-                      Maintenance due soon<small>Isuzu D-Max Â· Tomorrow</small>
+                      Maintenance due soon<small>Isuzu D-Max · Tomorrow</small>
                     </b>
                   </p>
                 </div>
@@ -1226,8 +1164,8 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
         </header>
         <div className="page-content">
           {view === "dashboard" && <Dashboard />}
-          {view === "availability" && <Availability />}
-          {view === "monitoring" && <Monitoring />}
+          {view === "availability" && <VehicleAvailability />}
+          {view === "monitoring" && <VehicleMonitoring />}
           {view === "management" && <Management />}
           {view === "users" && <UserManagement />}
           {view === "settings" && <SettingsPage />}
@@ -1235,6 +1173,30 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
       </section>
     </main>
   );
+}
+
+class AvailabilityErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error) {
+    console.error("VehicleAvailability crashed:", error);
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 24, color: "#991b1b", background: "#fee2e2", borderRadius: 8 }}>
+          <b>Vehicle Availability failed to render:</b>
+          <pre style={{ whiteSpace: "pre-wrap", marginTop: 8 }}>{this.state.error.message}</pre>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
 
 export default function App() {
