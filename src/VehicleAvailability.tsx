@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -48,7 +48,21 @@ export default function VehicleAvailability() {
   const [returnTime, setReturnTime] = useState("17:00");
   const [editing, setEditing] = useState<"departure" | "return" | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [docPrepared, setDocPrepared] = useState(false);
+  const [docModal, setDocModal] = useState<null | "preview">(null);
+  const [docFields, setDocFields] = useState({
+    driver_name: "",
+    date: "",
+    destination: "",
+    vehicle: selected ?? "",
+    purpose: "",
+    passengers: "",
+  });
+
   const [search, setSearch] = useState("");
+  useEffect(() => {
+    setDocFields((prev) => ({ ...prev, vehicle: selected ?? prev.vehicle }));
+  }, [selected]);
   const filtered = vehicles.filter(
     (v) =>
       v.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -259,7 +273,11 @@ export default function VehicleAvailability() {
             <button className="button" onClick={() => setStep(0)}>
               Back
             </button>
-            <button className="button button--primary" onClick={() => setConfirmOpen(true)}>
+            <button
+              className="button button--primary"
+              disabled={!departureDate || !returnDate}
+              onClick={() => setConfirmOpen(true)}
+            >
               Continue to documents <ArrowRight size={17} />
             </button>
           </div>
@@ -275,16 +293,140 @@ export default function VehicleAvailability() {
               <p>Prepare, preview, and print the Daily Driver's Trip Ticket.</p>
             </div>
           </div>
-          <TripTicketForm defaults={{ vehicle: selected ?? "" }} />
+          <div
+            style={{
+              border: "1px solid var(--line)",
+              borderRadius: 10,
+              padding: 16,
+              background: "#f7f8f4",
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <span style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }}>
+                Document 1
+              </span>
+              <h3 style={{ margin: "4px 0", fontSize: 14, color: "var(--ink)" }}>Daily Driver's Trip Ticket</h3>
+              <p style={{ margin: 0, fontSize: 11, color: "var(--muted)" }}>
+                Fill in the blanks, then preview before printing.
+              </p>
+            </div>
+            <span
+              style={{
+                fontSize: 10,
+                fontWeight: 700,
+                color: docPrepared ? "#166534" : "#8a5f09",
+                background: docPrepared ? "#dcfce7" : "#fff3dd",
+                padding: "4px 10px",
+                borderRadius: 999,
+              }}
+            >
+              {docPrepared ? "Ready to print" : "Draft"}
+            </span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button className="button" onClick={() => setDocModal("preview")}>
+                Preview
+              </button>
+            </div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px 16px", marginTop: 16 }}>
+            {[
+              ["Driver's name", "driver_name"],
+              ["Date", "date"],
+              ["Destination", "destination"],
+              ["Vehicle", "vehicle"],
+              ["Purpose / Travel", "purpose"],
+              ["Passenger/s", "passengers"],
+            ].map(([label, key]) => (
+              <label key={key} style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--ink)" }}>
+                {label}
+                <input
+                  value={docFields[key as keyof typeof docFields]}
+                  onChange={(e) =>
+                    setDocFields((prev) => ({ ...prev, [key]: e.target.value }))
+                  }
+                  style={{ padding: "8px 10px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 12 }}
+                />
+              </label>
+            ))}
+          </div>
+          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
+            <button
+              className="button button--primary"
+              onClick={() => setDocPrepared(true)}
+            >
+              Save document
+            </button>
+          </div>
           <div className="panel-footer" style={{ marginTop: 16 }}>
             <button className="button" onClick={() => setStep(1)}>
               Back
             </button>
-            <button className="button button--primary" onClick={() => setStep(3)}>
+            <button
+              className="button button--primary"
+              disabled={!docPrepared}
+              onClick={() => setStep(3)}
+            >
               Review & print <ArrowRight size={17} />
             </button>
           </div>
         </section>
+      )}
+      {docModal && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,.45)",
+            display: "grid",
+            placeItems: "center",
+            zIndex: 200,
+            padding: 16,
+          }}
+          onClick={() => setDocModal(null)}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 12,
+              width: "100%",
+              maxWidth: 900,
+              maxHeight: "90vh",
+              overflow: "auto",
+              padding: 20,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <h3 style={{ margin: 0, fontSize: 16 }}>
+                {docModal === "prepare" ? "Prepare trip ticket" : "Preview trip ticket"}
+              </h3>
+              <button className="button" onClick={() => setDocModal(null)}>
+                Close
+              </button>
+            </div>
+            <TripTicketForm defaults={docFields} />
+            {docModal === "prepare" && (
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
+                <button className="button" onClick={() => setDocModal(null)}>
+                  Cancel
+                </button>
+                <button
+                  className="button button--primary"
+                  onClick={() => {
+                    setDocPrepared(true);
+                    setDocModal(null);
+                  }}
+                >
+                  Save document
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {step === 3 && (
@@ -300,9 +442,14 @@ export default function VehicleAvailability() {
             <button className="button" onClick={() => setStep(2)}>
               Back
             </button>
-            <button className="button button--primary">
-              Submit & create record <ArrowRight size={17} />
-            </button>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button className="button" onClick={() => window.print()}>
+                Print trip ticket
+              </button>
+              <button className="button button--primary">
+                Submit & create record <ArrowRight size={17} />
+              </button>
+            </div>
           </div>
         </section>
       )}
@@ -328,9 +475,11 @@ export default function VehicleAvailability() {
           >
             <h3 style={{ fontSize: 16, marginBottom: 8 }}>Confirm dates</h3>
             <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 16 }}>
-              Are you sure with the selected dates and times? Departure:{" "}
-              {departureDate ? `June ${departureDate}, 2025 at ${departureTime}` : "not set"} · Expected
-              return: {returnDate ? `June ${returnDate}, 2025 at ${returnTime}` : "not set"}.
+              Are you sure with the selected dates and times?
+              <br />
+              Departure: {departureDate ? `June ${departureDate}, 2025 at ${departureTime}` : "not set"}
+              <br />
+              Expected return: {returnDate ? `June ${returnDate}, 2025 at ${returnTime}` : "not set"}.
             </p>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
               <button className="button" onClick={() => setConfirmOpen(false)}>

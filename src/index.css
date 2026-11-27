@@ -551,6 +551,10 @@
   font-weight: 700;
   font-size: 13px;
 }
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .button--primary {
   color: #243016;
   background: var(--gold);
@@ -955,6 +959,8 @@
 /* Login */
 .login-page {
   min-height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 1.12fr 0.88fr;
   background: #fafbf7;
@@ -1042,14 +1048,14 @@
 .login-panel {
   display: grid;
   place-items: center;
-  padding: 50px clamp(32px, 6vw, 95px);
+  padding: 32px clamp(32px, 6vw, 95px);
 }
 .login-panel-inner {
   width: 100%;
   max-width: 440px;
 }
 .login-heading {
-  margin: 75px 0 34px;
+  margin: 48px 0 24px;
 }
 .login-heading h1 {
   font-size: 38px;
@@ -1059,6 +1065,16 @@
 .login-heading p {
   color: var(--muted);
   font-size: 13px;
+}
+.login-note {
+  color: #8a5f09;
+  font-size: 10px;
+  line-height: 1.4;
+  margin-top: 8px;
+  padding: 7px 10px;
+  background: #fff3dd;
+  border: 1px solid #f6d795;
+  border-radius: 8px;
 }
 .field-label {
   display: block;
@@ -1161,7 +1177,7 @@
   gap: 6px;
   color: #92978e;
   font-size: 9px;
-  margin-top: 23px;
+  margin-top: 14px;
 }
 
 /* App shell */
@@ -2485,6 +2501,8 @@
   }
   .login-panel {
     min-height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
   }
   .sidebar {
     transform: translateX(-100%);
@@ -3430,6 +3448,26 @@ EOF
   line-height: 1.7;
   max-width: 260px;
 }
+.about-premium-drive__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: #a5ad91;
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 260px;
+  text-align: left;
+}
+.about-premium-drive__list li {
+  padding: 4px 0 4px 14px;
+  position: relative;
+}
+.about-premium-drive__list li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #e9d957;
+}
 .about-premium-drive__sep {
   width: 1px;
   background: rgba(165,173,145,.18);
@@ -3697,4 +3735,9 @@ EOF
   background: #e9d957;
   color: #202719;
   border-color: #e9d957;
+}
+.calendar-grid:not(.weekday) button.range-date {
+  background: rgba(32, 39, 25, .12);
+  color: var(--ink);
+  border-color: rgba(32, 39, 25, .2);
 }

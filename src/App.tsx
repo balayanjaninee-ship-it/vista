@@ -21,7 +21,6 @@ import {
   Files,
   Fuel,
   Gauge,
-  Gem,
   Heart,
   KeyRound,
   LayoutDashboard,
@@ -327,34 +326,27 @@ function Landing({ onLogin }: { onLogin: () => void }) {
             <div className="about-premium-drive__sep" />
             <div className="about-premium-drive">
               <div className="about-premium-drive__icon">
-                <Gem size={28} />
+                <Target size={28} />
               </div>
               <span className="about-premium-drive__num">03</span>
-              <h4>VALUES</h4>
+              <h4>OBJECTIVES</h4>
               <span className="about-premium-drive__divider" />
-              <p>Accountability, Efficiency, Organization, and Accessibility.</p>
+              <ul className="about-premium-drive__list">
+                {[
+                  "Centralize vehicle information and operational records.",
+                  "Improve vehicle availability checking and scheduling.",
+                  "Simplify preparation and retrieval of vehicle documents.",
+                  "Monitor vehicle usage, departures, and returns.",
+                  "Organize vehicle maintenance and repair history.",
+                  "Support better coordination among departments.",
+                ].map((obj) => (
+                  <li key={obj}>{obj}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
 
-        <div className="about-premium-objectives">
-          <h4 className="about-premium-objectives__heading">OUR OBJECTIVES</h4>
-          <div className="about-premium-objectives__grid">
-            {[
-              "Centralize vehicle information and operational records.",
-              "Improve vehicle availability checking and scheduling.",
-              "Simplify preparation and retrieval of vehicle documents.",
-              "Monitor vehicle usage, departures, and returns.",
-              "Organize vehicle maintenance and repair history.",
-              "Support better coordination among departments.",
-            ].map((obj, i) => (
-              <div className="about-premium-objective" key={obj}>
-                <span className="about-premium-objective__num">0{i + 1}</span>
-                <p>{obj}</p>
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
       <footer className="landing-footer">
@@ -418,6 +410,10 @@ function Login({ onBack, onSuccess }: { onBack: () => void; onSuccess: (role: Ro
             <span className="section-kicker">Secure access</span>
             <h1>Welcome back</h1>
             <p>Sign in with your PANELCO III account to continue.</p>
+            <p className="login-note">
+              Note: Your username is your ID number. Default password is 12345. You will be asked to
+              change it after signing in.
+            </p>
           </div>
           <form onSubmit={submit}>
             <label className="field-label">Access role</label>

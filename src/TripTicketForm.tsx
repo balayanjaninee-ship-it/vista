@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import panelco3Logo from "./assets/panelco3-logo.png";
 import "./styles/trip-ticket.css";
 
 const PREFIX = "ddtt_";
@@ -81,10 +82,10 @@ export default function TripTicketForm({ defaults }: Props) {
     <div className="tt-drawn" style={{ background: "#fff", padding: "12mm 14mm", fontFamily: "Times New Roman, Times, serif", color: "#000" }}>
       {/* Letterhead */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, paddingBottom: 10, borderBottom: "2.5px solid #1a3a5c", marginBottom: 6 }}>
-        <div style={{ width: 26, height: 26, border: "2px solid #1a3a5c", borderRadius: 4, display: "grid", placeItems: "center", fontWeight: 800, fontSize: 16, color: "#1a3a5c", fontFamily: "Arial, sans-serif" }}>P</div>
+        <img src={panelco3Logo} alt="PANELCO III" style={{ width: 26, height: 26, objectFit: "contain" }} />
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".5px", lineHeight: 1.15 }}>PANGASINAN III ELECTRIC COOPERATIVE, INC.</div>
-          <div style={{ fontSize: 8.5, color: "#334155" }}>PANELCO III · VehicleHub</div>
+          <div style={{ fontSize: 8.5, color: "#334155", marginTop: 2 }}>PANELCO III · VehicleHub</div>
         </div>
       </div>
       <div style={{ textAlign: "center", fontSize: 15, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", margin: "10px 0" }}>Daily Driver's Trip Ticket</div>
@@ -151,23 +152,27 @@ export default function TripTicketForm({ defaults }: Props) {
             </tbody>
           </table>
           <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 6, fontSize: 10 }}>
-            <span style={{ fontWeight: 600, whiteSpace: "nowrap" }}>Conforme:</span>
+            <span style={{ fontWeight: 400, whiteSpace: "nowrap" }}>Conforme:</span>
             <F id="conforme" values={values} handle={handle} />
+          </div>
+          <div style={{ marginTop: 10 }}>
+            <F id="driver_sig" values={values} handle={handle} />
+            <div style={{ fontSize: 7.5, color: "#334155", textAlign: "center", marginTop: 3, lineHeight: 1.1 }}>Driver's Signature over Printed Name</div>
           </div>
         </div>
       </div>
 
       {/* Signatures */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginTop: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 16 }}>
         {[
-          ["driver_sig", "Driver's Signature over Printed Name"],
-          ["released_sig", "Released By"],
-          ["noted_sig", "Noted By"],
-          ["approved_sig", "Approved By"],
-        ].map(([id, cap]) => (
+          ["released_sig", "Released By", "Non-Network Personnel"],
+          ["noted_sig", "Noted By", "Division Supervisor"],
+          ["approved_sig", "Approved By", ""],
+        ].map(([id, cap, sub]) => (
           <div key={id}>
+            <div style={{ fontSize: 7.5, color: "#334155", textAlign: "center", marginBottom: 3, lineHeight: 1.1, fontWeight: 700 }}>{cap}:</div>
             <F id={id} values={values} handle={handle} />
-            <div style={{ fontSize: 7.5, color: "#334155", textAlign: "center", marginTop: 3, lineHeight: 1.1 }}>{cap}</div>
+            {sub ? <div style={{ fontSize: 7, color: "#334155", textAlign: "center", marginTop: 1, lineHeight: 1.1, fontWeight: 700 }}>{sub}</div> : null}
           </div>
         ))}
       </div>
