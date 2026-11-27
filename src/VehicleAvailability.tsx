@@ -48,6 +48,7 @@ export default function VehicleAvailability() {
   const [returnTime, setReturnTime] = useState("17:00");
   const [editing, setEditing] = useState<"departure" | "return" | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [docPage, setDocPage] = useState(0);
   const [docPrepared, setDocPrepared] = useState(false);
   const [docModal, setDocModal] = useState<null | "preview">(null);
   const [docFields, setDocFields] = useState({
@@ -58,6 +59,24 @@ export default function VehicleAvailability() {
     purpose: "",
     passengers: "",
   });
+  const [checklistPrepared, setChecklistPrepared] = useState(false);
+  const [checklistPreviewOpen, setChecklistPreviewOpen] = useState(false);
+  const [checklistFields, setChecklistFields] = useState({
+    plate_no: "",
+    date_time_dispatched: "",
+    driver_name: "",
+    cellphone_number: "",
+  });
+  const [checklistItems, setChecklistItems] = useState([
+    { label: "Tire condition and pressure", value: "Good" },
+    { label: "Brakes and parking brake", value: "Good" },
+    { label: "Headlights, signals, and brake lights", value: "Good" },
+    { label: "Horn and warning devices", value: "Good" },
+    { label: "Side and rear-view mirrors", value: "Good" },
+    { label: "Windshield and wipers", value: "Good" },
+    { label: "Engine oil, coolant, and brake fluid", value: "Good" },
+    { label: "Seatbelts and other safety conditions", value: "Good" },
+  ]);
 
   const [search, setSearch] = useState("");
   useEffect(() => {
@@ -73,6 +92,12 @@ export default function VehicleAvailability() {
     if (status !== "Available") return;
     setSelected(name);
     setStep(1);
+  };
+  const formatTime = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    const ampm = h >= 12 ? "PM" : "AM";
+    const hh = h % 12 || 12;
+    return `${hh}:${String(m).padStart(2, "0")} ${ampm}`;
   };
 
   return (
@@ -284,7 +309,7 @@ export default function VehicleAvailability() {
         </section>
       )}
 
-      {step === 2 && (
+      {step === 2 && docPage === 0 && (
         <section className="panel content-panel fade-in">
           <div className="content-title">
             <div>
@@ -327,7 +352,16 @@ export default function VehicleAvailability() {
               {docPrepared ? "Ready to print" : "Draft"}
             </span>
             <div style={{ display: "flex", gap: 8 }}>
-              <button className="button" onClick={() => setDocModal("preview")}>
+              <button
+                className="button"
+                onClick={() => {
+                  for (const [key, value] of Object.entries(docFields)) {
+                    if (value) localStorage.setItem("ddtt_" + key, value);
+                    else localStorage.removeItem("ddtt_" + key);
+                  }
+                  setDocModal("preview");
+                }}
+              >
                 Preview
               </button>
             </div>
@@ -356,7 +390,13 @@ export default function VehicleAvailability() {
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
             <button
               className="button button--primary"
-              onClick={() => setDocPrepared(true)}
+              onClick={() => {
+                for (const [key, value] of Object.entries(docFields)) {
+                  if (value) localStorage.setItem("ddtt_" + key, value);
+                  else localStorage.removeItem("ddtt_" + key);
+                }
+                setDocPrepared(true);
+              }}
             >
               Save document
             </button>
@@ -368,12 +408,215 @@ export default function VehicleAvailability() {
             <button
               className="button button--primary"
               disabled={!docPrepared}
+              onClick={() => setDocPage(1)}
+            >
+              NEXT <ArrowRight size={17} />
+            </button>
+          </div>
+        </section>
+      )}
+      {step === 2 && docPage === 1 && (
+        <section className="panel content-panel fade-in">
+          <div className="content-title">
+            <div>
+              <span className="panel-eyebrow">Step 3 of 4</span>
+              <h2>Trip documents</h2>
+              <p>Daily Vehicle Inspection Checklist.</p>
+            </div>
+          </div>
+          <div
+            style={{
+              border: "1px solid var(--line)",
+              borderRadius: 10,
+              padding: 16,
+              background: "#f7f8f4",
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <span style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }}>
+                Document 2
+              </span>
+              <h3 style={{ margin: "4px 0", fontSize: 14, color: "var(--ink)" }}>Daily Vehicle Inspection Checklist</h3>
+              <p style={{ margin: 0, fontSize: 11, color: "var(--muted)" }}>
+                Fill in the blanks, then preview before printing.
+              </p>
+            </div>
+            <span
+              style={{
+                fontSize: 10,
+                fontWeight: 700,
+                color: checklistPrepared ? "#166534" : "#8a5f09",
+                background: checklistPrepared ? "#dcfce7" : "#fff3dd",
+                padding: "4px 10px",
+                borderRadius: 999,
+              }}
+            >
+              {checklistPrepared ? "Ready" : "Draft"}
+            </span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button className="button" onClick={() => setChecklistPreviewOpen(true)}>
+                Preview
+              </button>
+            </div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px 16px", marginTop: 16 }}>
+            {[
+              ["Plate no./Body no.", "plate_no"],
+              ["Date and time dispatched", "date_time_dispatched"],
+              ["Driver's name", "driver_name"],
+              ["Cellphone number", "cellphone_number"],
+            ].map(([label, key]) => (
+              <label key={key} style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--ink)" }}>
+                {label}
+                <input
+                  value={checklistFields[key as keyof typeof checklistFields]}
+                  onChange={(e) =>
+                    setChecklistFields((prev) => ({ ...prev, [key]: e.target.value }))
+                  }
+                  style={{ padding: "8px 10px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 12 }}
+                />
+              </label>
+            ))}
+          </div>
+          <div style={{ marginTop: 16 }}>
+            {checklistItems.map((item, idx) => (
+              <div
+                key={item.label}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  padding: "6px 0",
+                  borderBottom: "1px solid var(--line)",
+                  fontSize: 11,
+                }}
+              >
+                <span>{item.label}</span>
+                <select
+                  value={item.value}
+                  onChange={(e) => {
+                    const next = [...checklistItems];
+                    next[idx] = { ...next[idx], value: e.target.value };
+                    setChecklistItems(next);
+                  }}
+                  style={{ padding: "4px 8px", border: "1px solid var(--line)", borderRadius: 6, fontSize: 11 }}
+                >
+                  <option>Good</option>
+                  <option>Needs attention</option>
+                </select>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
+            <button
+              className="button button--primary"
+              onClick={() => setChecklistPrepared(true)}
+            >
+              Save checklist
+            </button>
+          </div>
+          <div className="panel-footer" style={{ marginTop: 16 }}>
+            <button className="button" onClick={() => setDocPage(0)}>
+              Back
+            </button>
+            <button
+              className="button button--primary"
+              disabled={!checklistPrepared}
               onClick={() => setStep(3)}
             >
               Review & print <ArrowRight size={17} />
             </button>
           </div>
         </section>
+      )}
+      {docModal && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,.45)",
+            display: "grid",
+            placeItems: "center",
+            zIndex: 200,
+            padding: 16,
+          }}
+          onClick={() => setDocModal(null)}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 12,
+              width: "100%",
+              maxWidth: 900,
+              maxHeight: "90vh",
+              overflow: "auto",
+              padding: 20,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <h3 style={{ margin: 0, fontSize: 16 }}>
+                Preview trip ticket
+              </h3>
+              <button className="button" onClick={() => setDocModal(null)}>
+                Close
+              </button>
+            </div>
+            <TripTicketForm defaults={docFields} />
+          </div>
+        </div>
+      )}
+      {checklistPreviewOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,.45)",
+            display: "grid",
+            placeItems: "center",
+            zIndex: 200,
+            padding: 16,
+          }}
+          onClick={() => setChecklistPreviewOpen(false)}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 12,
+              width: "100%",
+              maxWidth: 700,
+              maxHeight: "90vh",
+              overflow: "auto",
+              padding: 20,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <h3 style={{ margin: 0, fontSize: 16 }}>Preview daily vehicle inspection checklist</h3>
+              <button className="button" onClick={() => setChecklistPreviewOpen(false)}>
+                Close
+              </button>
+            </div>
+            <div style={{ fontSize: 12, lineHeight: 1.6 }}>
+              <p><b>Plate no./Body no.:</b> {checklistFields.plate_no || "—"}</p>
+              <p><b>Date and time dispatched:</b> {checklistFields.date_time_dispatched || "—"}</p>
+              <p><b>Driver's name:</b> {checklistFields.driver_name || "—"}</p>
+              <p><b>Cellphone number:</b> {checklistFields.cellphone_number || "—"}</p>
+              <ul style={{ paddingLeft: 18 }}>
+                {checklistItems.map((item) => (
+                  <li key={item.label}>
+                    {item.label}: {item.value}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       )}
       {docModal && (
         <div
@@ -477,9 +720,19 @@ export default function VehicleAvailability() {
             <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 16 }}>
               Are you sure with the selected dates and times?
               <br />
-              Departure: {departureDate ? `June ${departureDate}, 2025 at ${departureTime}` : "not set"}
+              Departure:{" "}
+              {departureDate ? (
+                <b>June {departureDate}, 2025 at {formatTime(departureTime)}</b>
+              ) : (
+                "not set"
+              )}
               <br />
-              Expected return: {returnDate ? `June ${returnDate}, 2025 at ${returnTime}` : "not set"}.
+              Expected return:{" "}
+              {returnDate ? (
+                <b>June {returnDate}, 2025 at {formatTime(returnTime)}</b>
+              ) : (
+                "not set"
+              )}.
             </p>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
               <button className="button" onClick={() => setConfirmOpen(false)}>
