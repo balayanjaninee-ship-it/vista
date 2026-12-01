@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  Car,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -10,6 +11,8 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import TripTicketForm from "./TripTicketForm";
+import { getSyncedNow } from "./timeSync";
+import VehicleFourView from "./components/VehicleFourView";
 
 const vehicles = [
   {
@@ -24,9 +27,17 @@ const vehicles = [
     name: "Toyota Hiace",
     plate: "NCR 7218",
     type: "Passenger Van",
-    status: "Reserved",
+    status: "Available",
     distance: "—",
     image: "TH",
+  },
+  {
+    name: "Toyota Innova",
+    plate: "NCP 5271",
+    type: "MPV",
+    status: "Available",
+    distance: "—",
+    image: "TI",
   },
   {
     name: "Mitsubishi Montero",
@@ -44,6 +55,7 @@ export default function VehicleAvailability() {
   const [selectedDate, setSelectedDate] = useState<number | null>(null);
   const [departureDate, setDepartureDate] = useState<number | null>(null);
   const [returnDate, setReturnDate] = useState<number | null>(null);
+  const [selectedDates, setSelectedDates] = useState<number[]>([]);
   const [departureTime, setDepartureTime] = useState("07:30");
   const [returnTime, setReturnTime] = useState("17:00");
   const [editing, setEditing] = useState<"departure" | "return" | null>(null);
@@ -61,6 +73,7 @@ export default function VehicleAvailability() {
   });
   const [checklistPrepared, setChecklistPrepared] = useState(false);
   const [checklistPreviewOpen, setChecklistPreviewOpen] = useState(false);
+  const [printAllOpen, setPrintAllOpen] = useState(false);
   const [checklistFields, setChecklistFields] = useState({
     plate_no: "",
     date_time_dispatched: "",
@@ -78,10 +91,36 @@ export default function VehicleAvailability() {
     { label: "Seatbelts and other safety conditions", value: "Good" },
   ]);
 
+  const manilaNow = new Date(
+    getSyncedNow().toLocaleString("en-US", { timeZone: "Asia/Manila" }),
+  );
+  const calYear = manilaNow.getFullYear();
+  const calMonth = manilaNow.getMonth();
+  const calMonthName = manilaNow.toLocaleString("en-US", { month: "long" });
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const firstDayOffset = new Date(calYear, calMonth, 1).getDay();
+
   const [search, setSearch] = useState("");
   useEffect(() => {
     setDocFields((prev) => ({ ...prev, vehicle: selected ?? prev.vehicle }));
   }, [selected]);
+  useEffect(() => {
+    setDocFields((prev) => ({
+      ...prev,
+      date: `${calMonthName} ${manilaNow.getDate()}, ${calYear}`,
+    }));
+  }, []);
+  useEffect(() => {
+    if (selectedDates.length) {
+      setDepartureDate(selectedDates[0]);
+      setReturnDate(selectedDates[selectedDates.length - 1]);
+      setSelectedDate(selectedDates[selectedDates.length - 1]);
+    } else {
+      setDepartureDate(null);
+      setReturnDate(null);
+      setSelectedDate(null);
+    }
+  }, [selectedDates]);
   const filtered = vehicles.filter(
     (v) =>
       v.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -196,7 +235,7 @@ export default function VehicleAvailability() {
           <div className="mini-calendar" style={{ marginBottom: 16 }}>
             <div className="calendar-head">
               <div>
-                <strong>June 2025</strong>
+                <strong>{calMonthName} {calYear}</strong>
                 <span>Vehicle availability</span>
               </div>
               <div className="calendar-legend">
@@ -212,14 +251,17 @@ export default function VehicleAvailability() {
               ))}
             </div>
             <div className="calendar-grid">
-              {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => {
+              {[...Array(firstDayOffset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)].map((d, idx) => {
+                if (d === null) {
+                  return <span key={`empty-${idx}`} style={{ background: "transparent", border: "none" }} />;
+                }
                 const isReserved = [12, 13, 20].includes(d);
                 const isMaintenance = [7, 8].includes(d);
                 const isUnavailable = [14, 15, 21, 22, 28, 29].includes(d);
                 const isAvailable = !isReserved && !isMaintenance && !isUnavailable;
-                const isSelected = selectedDate === d;
-                const isDeparture = departureDate === d;
-                const isReturn = returnDate === d;
+                const isSelected = selectedDates.includes(d);
+                const isDeparture = selectedDates.length > 0 && selectedDates[0] === d;
+                const isReturn = selectedDates.length > 1 && selectedDates[selectedDates.length - 1] === d;
                 return (
                   <button
                     key={d}
@@ -227,23 +269,11 @@ export default function VehicleAvailability() {
                     disabled={!isAvailable}
                     onClick={() => {
                       if (!isAvailable) return;
-                      if (editing === "departure") {
-                        setDepartureDate(d);
-                        setEditing(null);
-                      } else if (editing === "return") {
-                        setReturnDate(d);
-                        setEditing(null);
-                      } else if (departureDate === null) {
-                        setDepartureDate(d);
-                      } else if (returnDate === null) {
-                        setReturnDate(d);
-                      } else {
-                        setDepartureDate(d);
-                        setReturnDate(null);
-                      }
-                      setSelectedDate(d);
+                      setSelectedDates((prev) =>
+                        prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d],
+                      );
                     }}
-                    className={`${isReserved ? "booked" : ""} ${isMaintenance ? "maintenance" : ""} ${isUnavailable ? "off" : ""} ${isDeparture ? "departure-date" : ""} ${isReturn ? "return-date" : ""}`}
+                    className={`${isReserved ? "booked" : ""} ${isMaintenance ? "maintenance" : ""} ${isUnavailable ? "off" : ""} ${isSelected ? "selected-date" : ""} ${isDeparture ? "departure-date" : ""} ${isReturn ? "return-date" : ""}`}
                   >
                     {d}
                   </button>
@@ -252,24 +282,24 @@ export default function VehicleAvailability() {
             </div>
             {selectedDate && (
               <p style={{ marginTop: 10, fontSize: 11, color: "var(--olive)", fontWeight: 700 }}>
-                Selected available date: June {selectedDate}, 2025
+                Selected available date: {calMonthName} {selectedDate}, {calYear}
               </p>
             )}
           </div>
           <div style={{ display: "flex", gap: 16, marginBottom: 12, flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 140 }}>
-              <small style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }}>Departure date</small>
+              <small style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1, fontWeight: 700 }}>Departure date</small>
               <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)", marginTop: 2 }}>
-                {departureDate ? `June ${departureDate}, 2025` : "Select a date on the calendar"}
+                {departureDate ? `${calMonthName} ${departureDate}, ${calYear}` : "Select a date on the calendar"}
               </div>
               <button type="button" onClick={() => setEditing("departure")} style={{ fontSize: 9, color: "var(--olive)", background: "none", border: "none", padding: 0, marginTop: 2, cursor: "pointer", fontWeight: 700 }}>
                 Edit
               </button>
             </div>
             <div style={{ flex: 1, minWidth: 140 }}>
-              <small style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }}>Expected return date</small>
+              <small style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1, fontWeight: 700 }}>Expected return date</small>
               <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)", marginTop: 2 }}>
-                {returnDate ? `June ${returnDate}, 2025` : "Select a second date"}
+                {returnDate ? `${calMonthName} ${returnDate}, ${calYear}` : "Select a second date"}
               </div>
               <button type="button" onClick={() => setEditing("return")} style={{ fontSize: 9, color: "var(--olive)", background: "none", border: "none", padding: 0, marginTop: 2, cursor: "pointer", fontWeight: 700 }}>
                 Edit
@@ -281,17 +311,17 @@ export default function VehicleAvailability() {
               Click an available date to set the {editing === "departure" ? "departure" : "expected return"} date.
             </p>
           )}
-          <button type="button" onClick={() => { setDepartureDate(null); setReturnDate(null); setEditing(null); }} style={{ fontSize: 9, color: "#991b1b", background: "none", border: "none", padding: 0, marginBottom: 12, cursor: "pointer", fontWeight: 700 }}>
+          <button type="button" onClick={() => { setSelectedDates([]); setEditing(null); }} style={{ fontSize: 9, color: "#991b1b", background: "none", border: "none", padding: 0, marginBottom: 12, cursor: "pointer", fontWeight: 700 }}>
             Reset dates
           </button>
           <div className="form-grid" style={{ marginBottom: 16 }}>
             <label>
-              Departure time
-              <input type="time" value={departureTime} onChange={(e) => setDepartureTime(e.target.value)} />
+              <small style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1, fontWeight: 700 }}>Departure time</small>
+              <input type="time" value={departureTime} onChange={(e) => setDepartureTime(e.target.value)} style={{ fontWeight: 700 }} />
             </label>
             <label>
-              Expected return time
-              <input type="time" value={returnTime} onChange={(e) => setReturnTime(e.target.value)} />
+              <small style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1, fontWeight: 700 }}>Expected return time</small>
+              <input type="time" value={returnTime} onChange={(e) => setReturnTime(e.target.value)} style={{ fontWeight: 700 }} />
             </label>
           </div>
           <div className="panel-footer">
@@ -331,12 +361,12 @@ export default function VehicleAvailability() {
             }}
           >
             <div style={{ flex: 1, minWidth: 220 }}>
-              <span style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }}>
+              <span style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1, fontWeight: 700 }}>
                 Document 1
               </span>
               <h3 style={{ margin: "4px 0", fontSize: 14, color: "var(--ink)" }}>Daily Driver's Trip Ticket</h3>
               <p style={{ margin: 0, fontSize: 11, color: "var(--muted)" }}>
-                Fill in the blanks, then preview before printing.
+                
               </p>
             </div>
             <span
@@ -388,8 +418,10 @@ export default function VehicleAvailability() {
             ))}
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
+
             <button
               className="button button--primary"
+              disabled={!docFields.driver_name || !docFields.date || !docFields.destination || !docFields.vehicle}
               onClick={() => {
                 for (const [key, value] of Object.entries(docFields)) {
                   if (value) localStorage.setItem("ddtt_" + key, value);
@@ -421,7 +453,7 @@ export default function VehicleAvailability() {
             <div>
               <span className="panel-eyebrow">Step 3 of 4</span>
               <h2>Trip documents</h2>
-              <p>Daily Vehicle Inspection Checklist.</p>
+  
             </div>
           </div>
           <div
@@ -437,12 +469,12 @@ export default function VehicleAvailability() {
             }}
           >
             <div style={{ flex: 1, minWidth: 220 }}>
-              <span style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }}>
+              <span style={{ fontSize: 9, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1, fontWeight: 700 }}>
                 Document 2
               </span>
               <h3 style={{ margin: "4px 0", fontSize: 14, color: "var(--ink)" }}>Daily Vehicle Inspection Checklist</h3>
               <p style={{ margin: 0, fontSize: 11, color: "var(--muted)" }}>
-                Fill in the blanks, then preview before printing.
+                
               </p>
             </div>
             <span
@@ -515,8 +547,9 @@ export default function VehicleAvailability() {
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
             <button
               className="button button--primary"
-              onClick={() => setChecklistPrepared(true)}
-            >
+              disabled={!checklistFields.plate_no || !checklistFields.driver_name}
+               onClick={() => setChecklistPrepared(true)}
+             >
               Save checklist
             </button>
           </div>
@@ -527,9 +560,9 @@ export default function VehicleAvailability() {
             <button
               className="button button--primary"
               disabled={!checklistPrepared}
-              onClick={() => setStep(3)}
+              onClick={() => setDocPage(2)}
             >
-              Review & print <ArrowRight size={17} />
+              Next <ArrowRight size={17} />
             </button>
           </div>
         </section>
@@ -570,6 +603,37 @@ export default function VehicleAvailability() {
             <TripTicketForm defaults={docFields} />
           </div>
         </div>
+      )}
+      {step === 2 && docPage === 2 && (
+        <section className="panel content-panel fade-in">
+          <div className="content-title">
+            <div>
+              <span className="panel-eyebrow">Step 3 of 4</span>
+              <h2>Vehicle 4-view inspection</h2>
+              <p>Confirm the vehicle condition from all angles before printing.</p>
+            </div>
+          </div>
+          <div style={{ marginTop: 12 }}>
+            {selected && (selected.toLowerCase().includes("innova") || selected.toLowerCase().includes("hiace")) ? (
+              <VehicleFourView
+                vehicleModel={selected ?? undefined}
+                vehiclePlate={vehicles.find((v) => v.name === selected)?.plate}
+              />
+            ) : (
+              <div style={{ padding: 16, color: "var(--muted)", fontSize: 12 }}>
+                Select a Toyota Innova or Toyota HiAce to view the 4-view inspection.
+              </div>
+            )}
+          </div>
+          <div className="panel-footer" style={{ marginTop: 16 }}>
+            <button className="button" onClick={() => setDocPage(1)}>
+              Back
+            </button>
+            <button className="button button--primary" onClick={() => setStep(3)}>
+              Review & print <ArrowRight size={17} />
+            </button>
+          </div>
+        </section>
       )}
       {checklistPreviewOpen && (
         <div
@@ -685,9 +749,12 @@ export default function VehicleAvailability() {
             <button className="button" onClick={() => setStep(2)}>
               Back
             </button>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button className="button" onClick={() => window.print()}>
-                Print trip ticket
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button className="button" onClick={() => setPrintAllOpen(true)}>
+                Preview all documents
+              </button>
+              <button className="button" onClick={() => setPrintAllOpen(true)}>
+                Print all documents
               </button>
               <button className="button button--primary">
                 Submit & create record <ArrowRight size={17} />
@@ -695,6 +762,70 @@ export default function VehicleAvailability() {
             </div>
           </div>
         </section>
+      )}
+      {printAllOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,.45)",
+            display: "grid",
+            placeItems: "center",
+            zIndex: 200,
+            padding: 16,
+          }}
+          onClick={() => setPrintAllOpen(false)}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 12,
+              width: "100%",
+              maxWidth: 900,
+              maxHeight: "90vh",
+              overflow: "auto",
+              padding: 20,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <h3 style={{ margin: 0, fontSize: 16 }}>Print all documents</h3>
+              <button className="button" onClick={() => setPrintAllOpen(false)}>
+                Close
+              </button>
+            </div>
+            <div className="print-all-docs">
+              <TripTicketForm defaults={docFields} />
+              <div style={{ pageBreakAfter: "always" }} />
+              <div style={{ marginTop: 16 }}>
+                <VehicleFourView
+                  vehicleModel={selected ?? undefined}
+                  vehiclePlate={vehicles.find((v) => v.name === selected)?.plate}
+                />
+              </div>
+              <div style={{ pageBreakAfter: "always" }} />
+              <div style={{ fontSize: 12, lineHeight: 1.6, marginTop: 16 }}>
+                <h3 style={{ fontSize: 14, marginBottom: 8 }}>Daily Vehicle Inspection Checklist</h3>
+                <p><b>Plate no./Body no.:</b> {checklistFields.plate_no || "—"}</p>
+                <p><b>Date and time dispatched:</b> {checklistFields.date_time_dispatched || "—"}</p>
+                <p><b>Driver's name:</b> {checklistFields.driver_name || "—"}</p>
+                <p><b>Cellphone number:</b> {checklistFields.cellphone_number || "—"}</p>
+                <ul style={{ paddingLeft: 18 }}>
+                  {checklistItems.map((item) => (
+                    <li key={item.label}>
+                      {item.label}: {item.value}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
+              <button className="button button--primary" onClick={() => window.print()}>
+                Print
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {confirmOpen && (
         <div
@@ -722,14 +853,14 @@ export default function VehicleAvailability() {
               <br />
               Departure:{" "}
               {departureDate ? (
-                <b>June {departureDate}, 2025 at {formatTime(departureTime)}</b>
+                <b>{calMonthName} {departureDate}, {calYear} at {formatTime(departureTime)}</b>
               ) : (
                 "not set"
               )}
               <br />
               Expected return:{" "}
               {returnDate ? (
-                <b>June {returnDate}, 2025 at {formatTime(returnTime)}</b>
+                <b>{calMonthName} {returnDate}, {calYear} at {formatTime(returnTime)}</b>
               ) : (
                 "not set"
               )}.

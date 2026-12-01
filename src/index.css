@@ -3712,6 +3712,14 @@ EOF
 }
 .calendar-legend i.maintenance { background: #fde2e2; border: 1px solid #fca5a5; }
 
+@media print {
+  body * { visibility: hidden; }
+  .print-all-docs, .print-all-docs * { visibility: visible; }
+  .print-all-docs { position: absolute; left: 0; top: 0; width: 100%; }
+  .print-all-docs > * { page-break-after: always; }
+  .print-all-docs > *:last-child { page-break-after: auto; }
+}
+
 /* Smooth step transitions */
 .fade-in {
   animation: fadeIn .35s ease;

@@ -47,6 +47,8 @@ import {
 import heroImage from "./assets/vista-fleet-hero.png";
 import VehicleAvailability from "./VehicleAvailability";
 import VehicleMonitoring from "./VehicleMonitoring";
+import VehicleManagement from "./VehicleManagement";
+import { syncTime, getSyncedNow } from "./timeSync";
 import panelco3Logo from "./assets/panelco3-logo.png";
 
 type Role = "Administrator" | "Personnel";
@@ -54,40 +56,6 @@ type View = "dashboard" | "availability" | "monitoring" | "management" | "users"
 
 const palette = ["#F4BE38", "#EDDA5E", "#71951E", "#587529"];
 
-const vehicles = [
-  {
-    name: "Toyota HiAce Commuter",
-    plate: "SAB 2147",
-    type: "Passenger Van",
-    status: "Available",
-    distance: "48,230 km",
-    image: "TH",
-  },
-  {
-    name: "Isuzu D-Max LS",
-    plate: "CBN 8342",
-    type: "Utility Pickup",
-    status: "In Transit",
-    distance: "35,894 km",
-    image: "ID",
-  },
-  {
-    name: "Toyota Innova",
-    plate: "NCP 5271",
-    type: "MPV",
-    status: "Reserved",
-    distance: "51,207 km",
-    image: "TI",
-  },
-  {
-    name: "Mitsubishi L300",
-    plate: "DGT 1964",
-    type: "Utility Van",
-    status: "Maintenance",
-    distance: "72,510 km",
-    image: "ML",
-  },
-];
 
 const navigation: { id: View; label: string; icon: typeof LayoutDashboard; adminOnly?: boolean }[] =
   [
@@ -655,7 +623,7 @@ function Dashboard() {
         <article className="panel activity-panel">
           <div className="panel-heading">
             <div>
-              <span className="panel-eyebrow">Today � 18 June</span>
+              <span className="panel-eyebrow">Today — {getSyncedNow().toLocaleDateString("en-PH", { timeZone: "Asia/Manila", day: "numeric", month: "long" })}</span>
               <h3>Vehicle activity</h3>
             </div>
             <button className="link-button">
@@ -795,70 +763,6 @@ function Metric({
     </article>
   );
 }
-
-function Management() {
-  return (
-    <section className="panel content-panel">
-      <div className="content-title">
-        <div>
-          <span className="panel-eyebrow">Fleet inventory</span>
-          <h2>Vehicle management</h2>
-          <p>Manage records, status, and maintenance history.</p>
-        </div>
-        <button className="button button--primary">
-          <Plus size={17} /> Add vehicle
-        </button>
-      </div>
-      <div className="toolbar">
-        <div className="search-field">
-          <Search size={17} />
-          <input placeholder="Search fleet inventory..." />
-        </div>
-        <button>
-          <SlidersHorizontal size={16} /> All statuses <ChevronDown size={14} />
-        </button>
-        <button>
-          <Download size={16} /> Export
-        </button>
-      </div>
-      <div className="management-table table">
-        <div className="table-head">
-          <span>Vehicle</span>
-          <span>Department</span>
-          <span>Odometer</span>
-          <span>Last service</span>
-          <span>Status</span>
-          <span />
-        </div>
-        {vehicles.map((v, i) => (
-          <div className="table-row" key={v.plate}>
-            <span className="table-vehicle">
-              <i>{v.image}</i>
-              <p>
-                <b>{v.name}</b>
-                <small>
-                  {v.plate} · {v.type}
-                </small>
-              </p>
-            </span>
-            <span>{["Operations", "Engineering", "General Services", "Warehouse"][i]}</span>
-            <span>{v.distance}</span>
-            <span>{["12 Jun 2025", "03 Jun 2025", "28 May 2025", "In progress"][i]}</span>
-            <span>
-              <i className={`status status--${v.status.toLowerCase().replace(" ", "-")}`}>
-                {v.status}
-              </i>
-            </span>
-            <button className="icon-button">
-              <MoreHorizontal />
-            </button>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function UserManagement() {
   return (
     <section className="panel content-panel">
@@ -999,10 +903,17 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [now, setNow] = useState(new Date());
+  const [now, setNow] = useState(() => getSyncedNow());
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
+    syncTime().then(() => setNow(getSyncedNow()));
+    const tick = setInterval(() => setNow(getSyncedNow()), 1000);
+    const resync = setInterval(() => {
+      syncTime().then(() => setNow(getSyncedNow()));
+    }, 300000);
+    return () => {
+      clearInterval(tick);
+      clearInterval(resync);
+    };
   }, []);
   const allowedNav = useMemo(
     () => navigation.filter((n) => role === "Administrator" || !n.adminOnly),
@@ -1092,7 +1003,7 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
               <kbd>⌘ K</kbd>
             </div>
             <div className="live-clock">
-              {now.toLocaleTimeString()} · {now.toLocaleDateString()}
+              {now.toLocaleTimeString("en-PH", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true })} · {now.toLocaleDateString("en-PH", { timeZone: "Asia/Manila", weekday: "long", year: "numeric", month: "long", day: "numeric" })}
             </div>
             <div className="menu-anchor">
               <button
@@ -1162,7 +1073,7 @@ function AppShell({ role, onLogout }: { role: Role; onLogout: () => void }) {
           {view === "dashboard" && <Dashboard />}
           {view === "availability" && <VehicleAvailability />}
           {view === "monitoring" && <VehicleMonitoring />}
-          {view === "management" && <Management />}
+          {view === "management" && <VehicleManagement />}
           {view === "users" && <UserManagement />}
           {view === "settings" && <SettingsPage />}
         </div>
