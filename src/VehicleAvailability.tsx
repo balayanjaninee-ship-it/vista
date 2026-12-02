@@ -9,9 +9,11 @@ import {
   Gauge,
   Search,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import TripTicketForm from "./TripTicketForm";
 import { getSyncedNow } from "./timeSync";
+import VehicleChecklistForm, { CHECKLIST_ITEMS } from "./VehicleChecklistForm";
 import VehicleFourView from "./components/VehicleFourView";
 
 const vehicles = [
@@ -80,16 +82,9 @@ export default function VehicleAvailability() {
     driver_name: "",
     cellphone_number: "",
   });
-  const [checklistItems, setChecklistItems] = useState([
-    { label: "Tire condition and pressure", value: "Good" },
-    { label: "Brakes and parking brake", value: "Good" },
-    { label: "Headlights, signals, and brake lights", value: "Good" },
-    { label: "Horn and warning devices", value: "Good" },
-    { label: "Side and rear-view mirrors", value: "Good" },
-    { label: "Windshield and wipers", value: "Good" },
-    { label: "Engine oil, coolant, and brake fluid", value: "Good" },
-    { label: "Seatbelts and other safety conditions", value: "Good" },
-  ]);
+  const [checklistItems, setChecklistItems] = useState(
+    CHECKLIST_ITEMS.map((item) => ({ id: item.id, no: item.no, label: item.label, status: "", remarks: "" }))
+  );
 
   const manilaNow = new Date(
     getSyncedNow().toLocaleString("en-US", { timeZone: "Asia/Manila" }),
@@ -522,25 +517,78 @@ export default function VehicleAvailability() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: 12,
-                  padding: "6px 0",
+                  gap: 10,
+                  padding: "6px 4",
                   borderBottom: "1px solid var(--line)",
                   fontSize: 11,
                 }}
               >
-                <span>{item.label}</span>
-                <select
-                  value={item.value}
+                <span style={{ flex: 1, fontWeight: 600, color: "var(--ink)" }}>{item.label}</span>
+                <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = [...checklistItems];
+                      next[idx] = { ...next[idx], status: "V" };
+                      setChecklistItems(next);
+                    }}
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: "50%",
+                      border: item.status === "V" ? "2px solid #166534" : "1px solid var(--line)",
+                      fontSize: 13,
+                      fontWeight: 800,
+                      color: item.status === "V" ? "#fff" : "#22c55e",
+                      background: item.status === "V" ? "#22c55e" : "#fff",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      padding: 0,
+                      lineHeight: 1,
+                    }}
+                  >
+                    <Check size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = [...checklistItems];
+                      next[idx] = { ...next[idx], status: "X" };
+                      setChecklistItems(next);
+                    }}
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: "50%",
+                      border: item.status === "X" ? "2px solid #991b1b" : "1px solid var(--line)",
+                      fontSize: 13,
+                      fontWeight: 800,
+                      color: item.status === "X" ? "#fff" : "#ef4444",
+                      background: item.status === "X" ? "#ef4444" : "#fff",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      padding: 0,
+                      lineHeight: 1,
+                    }}
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Remarks / defects noted"
+                  value={item.remarks}
                   onChange={(e) => {
                     const next = [...checklistItems];
-                    next[idx] = { ...next[idx], value: e.target.value };
+                    next[idx] = { ...next[idx], remarks: e.target.value };
                     setChecklistItems(next);
                   }}
-                  style={{ padding: "4px 8px", border: "1px solid var(--line)", borderRadius: 6, fontSize: 11 }}
-                >
-                  <option>Good</option>
-                  <option>Needs attention</option>
-                </select>
+                  style={{ flex: 1, padding: "3px 6px", border: "1px solid var(--line)", borderRadius: 6, fontSize: 11 }}
+                />
               </div>
             ))}
           </div>
@@ -813,7 +861,7 @@ export default function VehicleAvailability() {
                 <ul style={{ paddingLeft: 18 }}>
                   {checklistItems.map((item) => (
                     <li key={item.label}>
-                      {item.label}: {item.value}
+                      {item.label}: {item.remarks || ""}
                     </li>
                   ))}
                 </ul>
