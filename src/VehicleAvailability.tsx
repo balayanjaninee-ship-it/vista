@@ -9,11 +9,10 @@ import {
   Gauge,
   Search,
   SlidersHorizontal,
-  X,
 } from "lucide-react";
 import TripTicketForm from "./TripTicketForm";
+import VehicleChecklistDocument, { CHECKLIST_ITEMS } from "./VehicleChecklistDocument";
 import { getSyncedNow } from "./timeSync";
-import VehicleChecklistForm, { CHECKLIST_ITEMS } from "./VehicleChecklistForm";
 import VehicleFourView from "./components/VehicleFourView";
 
 const vehicles = [
@@ -74,7 +73,6 @@ export default function VehicleAvailability() {
     passengers: "",
   });
   const [checklistPrepared, setChecklistPrepared] = useState(false);
-  const [checklistPreviewOpen, setChecklistPreviewOpen] = useState(false);
   const [printAllOpen, setPrintAllOpen] = useState(false);
   const [checklistFields, setChecklistFields] = useState({
     plate_no: "",
@@ -82,9 +80,10 @@ export default function VehicleAvailability() {
     driver_name: "",
     cellphone_number: "",
   });
-  const [checklistItems, setChecklistItems] = useState(
-    CHECKLIST_ITEMS.map((item) => ({ id: item.id, no: item.no, label: item.label, status: "", remarks: "" }))
-  );
+  const [checklistStatuses, setChecklistStatuses] = useState<Record<string, string>>({});
+  const [checklistRemarks, setChecklistRemarks] = useState<Record<string, string>>({});
+  const [checklistDocData, setChecklistDocData] = useState<Record<string, string>>({});
+
 
   const manilaNow = new Date(
     getSyncedNow().toLocaleString("en-US", { timeZone: "Asia/Manila" }),
@@ -448,7 +447,7 @@ export default function VehicleAvailability() {
             <div>
               <span className="panel-eyebrow">Step 3 of 4</span>
               <h2>Trip documents</h2>
-  
+              <p>Fill in the vehicle inspection details below, then preview the document.</p>
             </div>
           </div>
           <div
@@ -469,7 +468,7 @@ export default function VehicleAvailability() {
               </span>
               <h3 style={{ margin: "4px 0", fontSize: 14, color: "var(--ink)" }}>Daily Vehicle Inspection Checklist</h3>
               <p style={{ margin: 0, fontSize: 11, color: "var(--muted)" }}>
-                
+                26-item vehicle inspection with V/X status and remarks.
               </p>
             </div>
             <span
@@ -485,8 +484,19 @@ export default function VehicleAvailability() {
               {checklistPrepared ? "Ready" : "Draft"}
             </span>
             <div style={{ display: "flex", gap: 8 }}>
-              <button className="button" onClick={() => setChecklistPreviewOpen(true)}>
-                Preview
+              <button
+                className="button"
+                onClick={() => {
+                  const defaults: Record<string, string> = { ...checklistFields };
+                  for (const item of CHECKLIST_ITEMS) {
+                    defaults[item.id + "_status"] = checklistStatuses[item.id] ?? "";
+                    defaults[item.id + "_remarks"] = checklistRemarks[item.id] ?? "";
+                  }
+                  setChecklistDocData(defaults);
+                  setDocModal("preview");
+                }}
+              >
+                Preview document <ArrowRight size={17} />
               </button>
             </div>
           </div>
@@ -509,108 +519,112 @@ export default function VehicleAvailability() {
               </label>
             ))}
           </div>
-          <div style={{ marginTop: 16 }}>
-            {checklistItems.map((item, idx) => (
+          <div style={{ marginTop: 20 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "6px 0", fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, color: "var(--muted)", borderBottom: "2px solid var(--line)", marginBottom: 10 }}>
+              <span style={{ minWidth: 200 }}>Part / Accessory</span>
+              <span style={{ minWidth: 70, textAlign: "center" }}>Status (V/X)</span>
+              <span style={{ flex: 1 }}>Remarks / Defects Noted</span>
+            </div>
+            {CHECKLIST_ITEMS.map((item) => (
               <div
-                key={item.label}
+                key={item.id}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 10,
-                  padding: "6px 4",
+                  gap: 12,
+                  padding: "10px 0",
                   borderBottom: "1px solid var(--line)",
                   fontSize: 11,
                 }}
               >
-                <span style={{ flex: 1, fontWeight: 600, color: "var(--ink)" }}>{item.label}</span>
-                <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = [...checklistItems];
-                      next[idx] = { ...next[idx], status: "V" };
-                      setChecklistItems(next);
-                    }}
+                <span style={{ minWidth: 200, color: "var(--ink)", fontSize: 11 }}>
+                  {item.no != null ? `${item.no}.` : ""} {item.label}
+                </span>
+                {item.id === "item_26" ? null : (
+                  <div
                     style={{
-                      width: 30,
-                      height: 30,
-                      borderRadius: "50%",
-                      border: item.status === "V" ? "2px solid #166534" : "1px solid var(--line)",
-                      fontSize: 13,
-                      fontWeight: 800,
-                      color: item.status === "V" ? "#fff" : "#22c55e",
-                      background: item.status === "V" ? "#22c55e" : "#fff",
-                      cursor: "pointer",
                       display: "flex",
+                      gap: 6,
                       alignItems: "center",
+                      minWidth: 70,
                       justifyContent: "center",
-                      padding: 0,
-                      lineHeight: 1,
                     }}
                   >
-                    <Check size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = [...checklistItems];
-                      next[idx] = { ...next[idx], status: "X" };
-                      setChecklistItems(next);
-                    }}
-                    style={{
-                      width: 30,
-                      height: 30,
-                      borderRadius: "50%",
-                      border: item.status === "X" ? "2px solid #991b1b" : "1px solid var(--line)",
-                      fontSize: 13,
-                      fontWeight: 800,
-                      color: item.status === "X" ? "#fff" : "#ef4444",
-                      background: item.status === "X" ? "#ef4444" : "#fff",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      padding: 0,
-                      lineHeight: 1,
-                    }}
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Remarks / defects noted"
-                  value={item.remarks}
-                  onChange={(e) => {
-                    const next = [...checklistItems];
-                    next[idx] = { ...next[idx], remarks: e.target.value };
-                    setChecklistItems(next);
-                  }}
-                  style={{ flex: 1, padding: "3px 6px", border: "1px solid var(--line)", borderRadius: 6, fontSize: 11 }}
-                />
+                    <button
+                      type="button"
+                      onClick={() => setChecklistStatuses((prev) => ({ ...prev, [item.id]: "V" }))}
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: "50%",
+                        border: checklistStatuses[item.id] === "V" ? "1.4px solid #166534" : "0.6px solid #000",
+                        fontSize: 9,
+                        fontWeight: 800,
+                        color: checklistStatuses[item.id] === "V" ? "#fff" : "#22c55e",
+                        background: checklistStatuses[item.id] === "V" ? "#22c55e" : "transparent",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      ✓
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setChecklistStatuses((prev) => ({ ...prev, [item.id]: "X" }))}
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: "50%",
+                        border: checklistStatuses[item.id] === "X" ? "1.4px solid #991b1b" : "0.6px solid #000",
+                        fontSize: 9,
+                        fontWeight: 800,
+                        color: checklistStatuses[item.id] === "X" ? "#fff" : "#ef4444",
+                        background: checklistStatuses[item.id] === "X" ? "#ef4444" : "transparent",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      X
+                    </button>
+                  </div>
+                )}
+                {item.id !== "item_26" && (
+                  <input
+                    placeholder="Remarks / defects noted"
+                    value={checklistRemarks[item.id] ?? ""}
+                    onChange={(e) =>
+                      setChecklistRemarks((prev) => ({ ...prev, [item.id]: e.target.value }))
+                    }
+                    style={{ flex: 1, padding: "4px 8px", border: "1px solid var(--line)", borderRadius: 6, fontSize: 11 }}
+                  />
+                )}
               </div>
             ))}
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
             <button
               className="button button--primary"
-              disabled={!checklistFields.plate_no || !checklistFields.driver_name}
-               onClick={() => setChecklistPrepared(true)}
-             >
-              Save checklist
+              disabled={!checklistFields.plate_no || !checklistFields.date_time_dispatched || !checklistFields.driver_name}
+              onClick={() => {
+                const defaults: Record<string, string> = { ...checklistFields };
+                for (const item of CHECKLIST_ITEMS) {
+                  defaults[item.id + "_status"] = checklistStatuses[item.id] ?? "";
+                  defaults[item.id + "_remarks"] = checklistRemarks[item.id] ?? "";
+                }
+                setChecklistDocData(defaults);
+                setChecklistPrepared(true);
+              }}
+            >
+              Save document
             </button>
           </div>
           <div className="panel-footer" style={{ marginTop: 16 }}>
             <button className="button" onClick={() => setDocPage(0)}>
               Back
-            </button>
-            <button
-              className="button button--primary"
-              disabled={!checklistPrepared}
-              onClick={() => setDocPage(2)}
-            >
-              Next <ArrowRight size={17} />
             </button>
           </div>
         </section>
@@ -683,53 +697,6 @@ export default function VehicleAvailability() {
           </div>
         </section>
       )}
-      {checklistPreviewOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,.45)",
-            display: "grid",
-            placeItems: "center",
-            zIndex: 200,
-            padding: 16,
-          }}
-          onClick={() => setChecklistPreviewOpen(false)}
-        >
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: 12,
-              width: "100%",
-              maxWidth: 700,
-              maxHeight: "90vh",
-              overflow: "auto",
-              padding: 20,
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <h3 style={{ margin: 0, fontSize: 16 }}>Preview daily vehicle inspection checklist</h3>
-              <button className="button" onClick={() => setChecklistPreviewOpen(false)}>
-                Close
-              </button>
-            </div>
-            <div style={{ fontSize: 12, lineHeight: 1.6 }}>
-              <p><b>Plate no./Body no.:</b> {checklistFields.plate_no || "—"}</p>
-              <p><b>Date and time dispatched:</b> {checklistFields.date_time_dispatched || "—"}</p>
-              <p><b>Driver's name:</b> {checklistFields.driver_name || "—"}</p>
-              <p><b>Cellphone number:</b> {checklistFields.cellphone_number || "—"}</p>
-              <ul style={{ paddingLeft: 18 }}>
-                {checklistItems.map((item) => (
-                  <li key={item.label}>
-                    {item.label}: {item.value}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      )}
       {docModal && (
         <div
           style={{
@@ -757,13 +724,17 @@ export default function VehicleAvailability() {
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
               <h3 style={{ margin: 0, fontSize: 16 }}>
-                {docModal === "prepare" ? "Prepare trip ticket" : "Preview trip ticket"}
+                {docModal === "prepare" ? "Prepare trip ticket" : docModal === "preview" ? "Preview inspection checklist" : "Preview trip ticket"}
               </h3>
               <button className="button" onClick={() => setDocModal(null)}>
                 Close
               </button>
             </div>
-            <TripTicketForm defaults={docFields} />
+            {docModal === "preview" ? (
+              <VehicleChecklistDocument preview defaults={checklistDocData} />
+            ) : (
+              <TripTicketForm defaults={docFields} />
+            )}
             {docModal === "prepare" && (
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
                 <button className="button" onClick={() => setDocModal(null)}>
@@ -852,20 +823,7 @@ export default function VehicleAvailability() {
                 />
               </div>
               <div style={{ pageBreakAfter: "always" }} />
-              <div style={{ fontSize: 12, lineHeight: 1.6, marginTop: 16 }}>
-                <h3 style={{ fontSize: 14, marginBottom: 8 }}>Daily Vehicle Inspection Checklist</h3>
-                <p><b>Plate no./Body no.:</b> {checklistFields.plate_no || "—"}</p>
-                <p><b>Date and time dispatched:</b> {checklistFields.date_time_dispatched || "—"}</p>
-                <p><b>Driver's name:</b> {checklistFields.driver_name || "—"}</p>
-                <p><b>Cellphone number:</b> {checklistFields.cellphone_number || "—"}</p>
-                <ul style={{ paddingLeft: 18 }}>
-                  {checklistItems.map((item) => (
-                    <li key={item.label}>
-                      {item.label}: {item.remarks || ""}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <VehicleChecklistDocument preview defaults={checklistDocData} />
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
               <button className="button button--primary" onClick={() => window.print()}>
