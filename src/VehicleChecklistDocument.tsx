@@ -176,23 +176,24 @@ export default function VehicleChecklistDocument({ defaults, preview }: Props) {
         <b>Instruction:</b> Check V if the item is in good/operational condition and X if defective, damaged, missing, or requires attention. Indicate details under Remarks / Defects Noted.
       </div>
 
+
       {/* Checklist table */}
-      <div style={{ border: "0.6px solid #000" }}>
+      <div style={{ border: "none" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 8 }}>
           <thead>
-            <tr style={{ borderBottom: "1.4px solid #000", background: "#f7f8f4" }}>
-              <th style={{ border: "0.6px solid #000", padding: "2px 3px", fontWeight: 700, textAlign: "center", fontSize: 8, width: "4%" }}>#</th>
-              <th style={{ border: "0.6px solid #000", padding: "2px 3px", fontWeight: 700, textAlign: "left", fontSize: 8, width: "46%" }}>PARTS AND ACCESSORIES</th>
-              <th style={{ border: "0.6px solid #000", padding: "2px 3px", fontWeight: 700, textAlign: "center", fontSize: 8, width: "14%" }}>STATUS (/ \ X)</th>
-              <th style={{ border: "0.6px solid #000", padding: "2px 3px", fontWeight: 700, textAlign: "left", fontSize: 8, width: "36%" }}>REMARKS</th>
+            <tr style={{ borderBottom: "none" }}>
+              <th style={{ border: "none", padding: "2px 3px", fontWeight: 700, textAlign: "center", fontSize: 8, width: "4%" }}>#</th>
+              <th style={{ border: "none", padding: "2px 3px", fontWeight: 700, textAlign: "left", fontSize: 8, width: "46%" }}>PARTS AND ACCESSORIES</th>
+              <th style={{ border: "none", padding: "2px 3px", fontWeight: 700, textAlign: "center", fontSize: 8, width: "14%" }}>STATUS (/ \ X)</th>
+              <th style={{ border: "none", padding: "2px 3px", fontWeight: 700, textAlign: "left", fontSize: 8, width: "36%" }}>REMARKS</th>
             </tr>
           </thead>
           <tbody>
             {CHECKLIST_ITEMS.map((item) => (
-              <tr key={item.id} style={{ height: 14, borderBottom: "0.6px solid #000" }}>
-                <td style={{ border: "0.6px solid #000", padding: "1px 3px", fontSize: 8, fontWeight: 700, textAlign: "center" }}>{item.no != null ? `${item.no}.` : ""}</td>
-                <td style={{ border: "0.6px solid #000", padding: "1px 3px", fontSize: 7.5 }}>{item.label}</td>
-                <td style={{ border: "0.6px solid #000", padding: "1px 3px", textAlign: "center" }}>
+              <tr key={item.id} style={{ height: 14, borderBottom: "none" }}>
+                <td style={{ border: "none", padding: "1px 3px", fontSize: 8, fontWeight: 700, textAlign: "center" }}>{item.no != null ? `${item.no}.` : ""}</td>
+                <td style={{ border: "none", padding: "1px 3px", fontSize: 7.5 }}>{item.label}</td>
+                <td style={{ border: "none", padding: "1px 3px", textAlign: "center" }}>
                   {item.id === "item_26" ? (
                     <span style={{ fontSize: 8, color: "#666" }}>&nbsp;</span>
                   ) : preview ? (
@@ -250,7 +251,7 @@ export default function VehicleChecklistDocument({ defaults, preview }: Props) {
                     </div>
                   )}
                 </td>
-                <td style={{ border: "0.6px solid #000", padding: "1px 3px" }}>
+                <td style={{ border: "none", padding: "1px 3px" }}>
                   {item.id === "item_26" ? (
                     <span style={{ fontSize: 8, color: "#666" }}>&nbsp;</span>
                   ) : preview ? (
