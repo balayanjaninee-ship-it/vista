@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+﻿@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -1185,9 +1185,11 @@
   min-height: 100vh;
   display: flex;
   background: var(--canvas);
+  position: relative;
 }
 .sidebar {
   width: 248px;
+  flex-shrink: 0;
   background: #252d19;
   color: #e9ecdf;
   padding: 25px 18px 20px;
@@ -1337,6 +1339,7 @@
 .main-area {
   width: calc(100% - 248px);
   margin-left: 248px;
+  min-width: 0;
 }
 .topbar {
   min-height: 104px;
@@ -1374,7 +1377,9 @@
 }
 .global-search {
   height: 39px;
-  width: 220px;
+  max-width: 220px;
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1481,7 +1486,7 @@
 }
 .notification-dropdown p {
   display: flex;
-  gap: 10x;
+  gap: 10px;
   padding: 12px 2px;
   border-bottom: 1px solid #f0f2ed;
 }
@@ -1930,11 +1935,11 @@
 .search-field {
   display: flex;
   align-items: center;
-  gap: 8x;
+  gap: 8px;
   background: white;
   border: 1px solid var(--line);
   border-radius: 7px;
-  padding: 0 10x;
+  padding: 0 10px;
   flex: 1;
   color: #a0a69b;
 }
@@ -1947,7 +1952,7 @@
 .toolbar button {
   display: flex;
   align-items: center;
-  gap: 6x;
+  gap: 6px;
 }
 .vehicle-cards {
   display: grid;
@@ -2000,7 +2005,7 @@
   font-weight: 700;
 }
 .vehicle-card-info h3 {
-  font-size: 10x;
+  font-size: 10px;
   margin-top: 4px;
 }
 .vehicle-card-info > p {
@@ -2013,12 +2018,12 @@
   border-top: 1px solid #edf0e8;
   margin-top: 11px;
   padding-top: 9px;
-  gap: 13x;
+  gap: 13px;
 }
 .vehicle-card-info small {
   display: flex;
   align-items: center;
-  gap: 4x;
+  gap: 4px;
   color: #7b8176;
   font-size: 7px;
 }
@@ -2133,7 +2138,7 @@
   display: grid;
   align-items: center;
   gap: 12px;
-  padding: 0 12x;
+  padding: 0 12px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -2143,7 +2148,7 @@
   min-width: 0;
 }
 .table-head {
-  min-height: 36x;
+  min-height: 36px;
   background: #f5f6f1;
   border-radius: 7px;
   color: #8a9084;
@@ -2217,8 +2222,8 @@
 }
 .user-card > .icon-button {
   position: absolute;
-  right: 10x;
-  top: 10x;
+  right: 10px;
+  top: 10px;
 }
 .avatar {
   width: 43px;
@@ -2311,17 +2316,17 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10x;
+  padding: 10px;
   border-radius: 7px;
   font-size: 9px;
   color: #777e72;
 }
 .settings-nav button svg {
-  width: 15x;
+  width: 15px;
 }
 .settings-nav button svg:last-child {
   margin-left: auto;
-  width: 12x;
+  width: 12px;
 }
 .settings-nav button.active {
   background: #eff3e5;
@@ -2334,7 +2339,7 @@
 .profile-header {
   display: flex;
   align-items: center;
-  gap: 14x;
+  gap: 14px;
   border-bottom: 1px solid var(--line);
   padding-bottom: 20px;
 }
@@ -2352,23 +2357,23 @@
 }
 .profile-header p {
   color: #949a8f;
-  font-size: 8x;
+  font-size: 8px;
   margin: 3px 0 7px;
 }
 .profile-header button {
   color: var(--olive);
-  font-size: 8x;
+  font-size: 8px;
   font-weight: 700;
 }
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14x;
-  padding: 22x 0;
+  gap: 14px;
+  padding: 22px 0;
   border-bottom: 1px solid var(--line);
 }
 .form-grid label {
-  font-size: 8x;
+  font-size: 8px;
   font-weight: 700;
   color: #60675b;
 }
@@ -2377,10 +2382,10 @@
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 7px;
-  height: 38x;
-  padding: 0 11x;
-  margin-top: 6x;
-  font-size: 9x;
+  height: 38px;
+  padding: 0 11px;
+  margin-top: 6px;
+  font-size: 9px;
   font-weight: 400;
   outline: none;
 }
@@ -2391,7 +2396,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 15x 0;
+  padding: 15px 0;
   border-bottom: 1px solid var(--line);
 }
 .preference-row span {
@@ -2399,11 +2404,11 @@
   flex-direction: column;
 }
 .preference-row b {
-  font-size: 9x;
+  font-size: 9px;
 }
 .preference-row small {
   color: #969c91;
-  font-size: 8x;
+  font-size: 8px;
   margin-top: 3px;
 }
 .toggle {
@@ -2411,7 +2416,7 @@
   height: 20px;
   background: #d7dbd2;
   border-radius: 12px;
-  padding: 2x;
+  padding: 2px;
 }
 .toggle i {
   display: block;
@@ -2419,24 +2424,34 @@
   height: 16px;
   background: white;
   border-radius: 50%;
-  box-shadow: 0 1x 3x rgba(0, 0, 0, 0.15);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 .toggle.on {
   background: var(--olive);
 }
 .toggle.on i {
-  transform: translateX(15x);
+  transform: translateX(15px);
 }
 .settings-actions {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 16x;
-  margin-top: 20x;
-  font-size: 9x;
+  gap: 16px;
+  margin-top: 20px;
+  font-size: 9px;
 }
 .settings-actions > button:first-child {
   color: #777e72;
+}
+
+@media (max-width: 1000px) {
+  .metrics-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .vehicle-cards,
+  .user-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 @media (max-width: 1100px) {
@@ -2448,8 +2463,8 @@
     grid-template-columns: repeat(2, 1fr);
   }
   .landing-nav nav {
-    gap: 20x;
-    margin-right: 25x;
+    gap: 20px;
+    margin-right: 25px;
   }
 }
 
@@ -2457,32 +2472,32 @@
   .landing-nav nav {
     display: none;
     position: absolute;
-    top: 78x;
+    top: 78px;
     left: 0;
     right: 0;
     background: #fafbf7;
-    padding: 25x;
-    box-shadow: 0 15x 30x rgba(0, 0, 0, 0.12);
+    padding: 25px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
   }
   .landing-nav nav.open {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     margin: 0;
-    gap: 20x;
+    gap: 20px;
   }
   .menu-button {
     display: grid;
   }
   .menu-button svg {
-    width: 22x;
+    width: 22px;
   }
   .mobile-login {
     display: block;
     background: var(--ink);
     color: white;
-    border-radius: 8x;
-    padding: 12x;
+    border-radius: 8px;
+    padding: 12px;
   }
   .nav-login {
     display: none;
@@ -2491,7 +2506,7 @@
     grid-template-columns: 1fr;
   }
   .feature-card {
-    min-height: 280x;
+    min-height: 280px;
   }
   .login-page {
     grid-template-columns: 1fr;
@@ -2507,7 +2522,7 @@
   .sidebar {
     transform: translateX(-100%);
     transition: transform 0.25s ease;
-    box-shadow: 15x 0 40x rgba(22, 30, 15, 0.2);
+    box-shadow: 15px 0 40px rgba(22, 30, 15, 0.2);
   }
   .sidebar.open {
     transform: translateX(0);
@@ -2529,14 +2544,14 @@
   .mobile-menu {
     display: grid;
     place-items: center;
-    width: 38x;
-    height: 38x;
-    border: 1x solid var(--line);
-    border-radius: 8x;
-    margin-right: 12x;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-right: 12px;
   }
   .mobile-menu svg {
-    width: 19x;
+    width: 19px;
   }
   .topbar {
     justify-content: flex-start;
@@ -2563,61 +2578,61 @@
 
 @media (max-width: 620px) {
   .landing-nav {
-    padding: 0 20x;
+    padding: 0 20px;
   }
   .hero {
-    min-height: 680x;
+    min-height: 680px;
   }
   .hero-content {
-    width: calc(100% - 50x);
-    left: 25x;
+    width: calc(100% - 50px);
+    left: 25px;
     top: 42%;
   }
   .hero h1 {
-    font-size: 47x;
-    letter-spacing: -3x;
+    font-size: 47px;
+    letter-spacing: -3px;
   }
   .hero-content > p {
-    font-size: 14x;
+    font-size: 14px;
   }
   .hero-actions {
     align-items: flex-start;
     flex-direction: column;
-    gap: 15x;
+    gap: 15px;
   }
   .hero-status-card {
-    right: 20x;
-    left: 20x;
-    bottom: 25x;
+    right: 20px;
+    left: 20px;
+    bottom: 25px;
     width: auto;
   }
   .scroll-cue {
     display: none;
   }
   .intro-section {
-    padding: 75x 22x;
+    padding: 75px 22px;
   }
   .intro-grid {
     grid-template-columns: 1fr;
-    gap: 25x;
+    gap: 25px;
   }
   .intro-grid h2 {
-    font-size: 43x;
+    font-size: 43px;
   }
   .feature-grid {
-    margin-top: 50x;
+    margin-top: 50px;
   }
   .landing-footer {
     flex-direction: column;
     align-items: flex-start;
-    gap: 25x;
+    gap: 25px;
   }
   .topbar {
-    padding: 15x;
-    min-height: 88x;
+    padding: 15px;
+    min-height: 88px;
   }
   .page-title h1 {
-    font-size: 17x;
+    font-size: 17px;
   }
   .page-title p {
     display: none;
@@ -2626,36 +2641,36 @@
     padding: 0;
   }
   .profile-button > span {
-    width: 34x;
-    height: 34x;
+    width: 34px;
+    height: 34px;
   }
   .page-content {
-    padding: 15x;
+    padding: 15px;
   }
   .metrics-grid {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    padding-bottom: 3x;
+    padding-bottom: 3px;
   }
   .metric {
-    min-width: 165x;
+    min-width: 165px;
     scroll-snap-align: start;
   }
   .wizard-strip {
     overflow-x: auto;
-    grid-template-columns: repeat(4, 160x);
-    padding: 12x;
+    grid-template-columns: repeat(4, 160px);
+    padding: 12px;
   }
   .wizard-strip > div:not(:last-child):after {
     display: none;
   }
   .content-panel {
-    padding: 16x;
+    padding: 16px;
     overflow: hidden;
   }
   .content-title {
-    gap: 15x;
+    gap: 15px;
   }
   .content-title .availability-count {
     display: none;
@@ -2664,7 +2679,7 @@
     overflow-x: auto;
   }
   .toolbar .search-field {
-    min-width: 210x;
+    min-width: 210px;
   }
   .vehicle-cards,
   .user-grid {
@@ -2673,7 +2688,7 @@
   .panel-footer {
     flex-direction: column;
     align-items: stretch;
-    gap: 12x;
+    gap: 12px;
   }
   .panel-footer .button {
     width: 100%;
@@ -2698,21 +2713,21 @@
   }
   .table-head,
   .table-row {
-    min-width: 760x;
+    min-width: 760px;
   }
   .form-grid {
     grid-template-columns: 1fr;
   }
   .activity-row {
-    grid-template-columns: 38x 1fr auto;
+    grid-template-columns: 38px 1fr auto;
   }
   .activity-row time,
   .activity-row > .icon-button {
     display: none;
   }
   .notification-dropdown {
-    right: -48x;
-    width: 280x;
+    right: -48px;
+    width: 280px;
   }
 }/* appended home redesign */
 .home-section { padding: 120px clamp(24px, 8vw, 130px); background: var(--canvas); }
@@ -3463,7 +3478,7 @@ EOF
   position: relative;
 }
 .about-premium-drive__list li::before {
-  content: "•";
+  content: "â€¢";
   position: absolute;
   left: 0;
   color: #e9d957;
@@ -3749,3 +3764,4 @@ EOF
   color: var(--ink);
   border-color: rgba(32, 39, 25, .2);
 }
+

@@ -1,0 +1,409 @@
+/* ============================================================
+   Daily Vehicle Inspection Checklist — drawn form
+   PANELCO III · VISTA
+   ============================================================ */
+
+.vehicle-checklist-form {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  background: #fff;
+  container-type: inline-size;
+  font-family: "Times New Roman", Times, serif;
+}
+
+/* Inner drawing surface — all absolute positions map to this */
+.vehicle-checklist-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 10mm 12mm;
+  box-sizing: border-box;
+}
+
+/* ---------- Letterhead ---------- */
+.vc-letterhead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #1a3a5c;
+  margin-bottom: 4px;
+}
+
+.vc-brand-mark {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #1a3a5c;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: #1a3a5c;
+  font-family: Arial, sans-serif;
+}
+
+.vc-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.vc-coop {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #000;
+  line-height: 1.15;
+}
+
+.vc-sub {
+  font-size: 7.5px;
+  color: #334155;
+  letter-spacing: 0.3px;
+  line-height: 1.1;
+}
+
+.vc-title {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.vc-regno {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 8px;
+  color: #334155;
+  margin: 0;
+}
+
+/* ---------- Header info block ---------- */
+.vc-info {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  width: 100%;
+  font-size: 9px;
+}
+
+.vc-info-row {
+  position: relative;
+  height: 16px;
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+}
+
+.vc-label {
+  font-weight: 600;
+  color: #000;
+  white-space: nowrap;
+  margin-right: 6px;
+}
+
+.vc-field {
+  flex: 1;
+  border: none;
+  border-bottom: 1px solid #000;
+  background: transparent;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 9.5px;
+  padding: 0 2px;
+  outline: none;
+}
+
+.vc-field:focus {
+  background: rgba(255, 235, 59, 0.4);
+}
+
+/* ---------- Instruction ---------- */
+.vc-instruction {
+  position: absolute;
+  top: 128px;
+  left: 0;
+  width: 100%;
+  font-size: 8px;
+  color: #000;
+  line-height: 1.25;
+  padding: 0 2px;
+}
+
+/* ---------- Checklist table ---------- */
+.vc-table-wrap {
+  position: absolute;
+  top: 168px;
+  left: 0;
+  width: 100%;
+  overflow: auto;
+}
+
+.vc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8px;
+}
+
+.vc-table thead {
+  border-bottom: 1.4px solid #000;
+}
+
+.vc-table th {
+  border: 0.6px solid #000;
+  padding: 2px 3px;
+  font-weight: 700;
+  text-align: left;
+  font-size: 8px;
+  background: #f7f8f4;
+}
+
+.vc-table th.vc-col-no { width: 4%; text-align: center; }
+.vc-table th.vc-col-item { width: 46%; }
+.vc-table th.vc-col-status { width: 14%; text-align: center; }
+.vc-table th.vc-col-remarks { width: 36%; }
+
+.vc-table tbody tr {
+  border-bottom: 0.6px solid #000;
+  height: 14px;
+}
+
+.vc-table td {
+  border: 0.6px solid #000;
+  padding: 1px 3px;
+  font-size: 8px;
+  color: #000;
+}
+
+.vc-table td.vc-col-no { text-align: center; font-weight: 700; }
+.vc-table td.vc-col-item { font-size: 7.5px; }
+.vc-table td.vc-col-status { text-align: center; }
+
+.vc-status-select {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 8px;
+  text-align: center;
+  padding: 0;
+  outline: none;
+}
+
+.vc-status-select:focus {
+  background: rgba(255, 235, 59, 0.4);
+}
+
+.vc-remarks-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 7.5px;
+  padding: 0 2px;
+  outline: none;
+}
+
+.vc-remarks-input:focus {
+  background: rgba(255, 235, 59, 0.4);
+}
+
+/* ---------- Odometer / Time / Remarks ---------- */
+.vc-footer-fields {
+  position: absolute;
+  top: 520px;
+  left: 0;
+  width: 100%;
+  font-size: 8.5px;
+}
+
+.vc-footer-row {
+  position: relative;
+  height: 16px;
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+}
+
+.vc-footer-label {
+  font-weight: 600;
+  color: #000;
+  white-space: nowrap;
+  margin-right: 6px;
+  width: 150px;
+}
+
+.vc-footer-field {
+  flex: 1;
+  border: none;
+  border-bottom: 1px solid #000;
+  background: transparent;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 9px;
+  padding: 0 2px;
+  outline: none;
+}
+
+.vc-footer-field:focus {
+  background: rgba(255, 235, 59, 0.4);
+}
+
+.vc-remarks-block {
+  position: absolute;
+  top: 570px;
+  left: 0;
+  width: 100%;
+  font-size: 8.5px;
+}
+
+.vc-remarks-label {
+  font-weight: 600;
+  color: #000;
+  white-space: nowrap;
+  margin-right: 6px;
+  width: 150px;
+}
+
+.vc-remarks-textarea {
+  flex: 1;
+  border: none;
+  border-bottom: 1px solid #000;
+  background: transparent;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 9px;
+  padding: 0 2px;
+  outline: none;
+  resize: vertical;
+  height: 40px;
+}
+
+.vc-remarks-textarea:focus {
+  background: rgba(255, 235, 59, 0.4);
+}
+
+/* ---------- Signatures ---------- */
+.vc-signatures {
+  position: absolute;
+  top: 640px;
+  left: 0;
+  width: 100%;
+  font-size: 8px;
+}
+
+.vc-sig-wrap {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.vc-sig-cell {
+  width: 48%;
+  display: flex;
+  flex-direction: column;
+}
+
+.vc-sig-caption {
+  margin-top: 4px;
+  font-size: 7px;
+  color: #334155;
+  text-align: center;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.vc-sig-line {
+  border: none;
+  border-bottom: 1px solid #000;
+  background: transparent;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 9px;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  width: 100%;
+}
+
+.vc-sig-line:focus {
+  background: rgba(255, 235, 59, 0.4);
+}
+
+/* ---------- Vehicle Guidelines ---------- */
+.vc-guidelines {
+  position: absolute;
+  top: 730px;
+  left: 0;
+  width: 100%;
+  font-size: 7.5px;
+  color: #000;
+  line-height: 1.3;
+}
+
+.vc-guidelines-title {
+  font-weight: 700;
+  margin-bottom: 2px;
+  font-size: 8px;
+}
+
+.vc-guidelines ol {
+  margin: 0;
+  padding-left: 14px;
+}
+
+.vc-guidelines li {
+  margin-bottom: 1px;
+}
+
+/* ---------- Print ---------- */
+@media print {
+  .vehicle-checklist-form {
+    box-shadow: none;
+    width: 100%;
+    max-width: 100%;
+  }
+  .vehicle-checklist-form::before {
+    display: none;
+  }
+  .vc-surface-print {
+    position: static;
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .vc-field,
+  .vc-footer-field,
+  .vc-remarks-textarea,
+  .vc-sig-line,
+  .vc-status-select,
+  .vc-remarks-input {
+    background: transparent !important;
+  }
+  .vc-field:focus,
+  .vc-footer-field:focus,
+  .vc-remarks-textarea:focus,
+  .vc-sig-line:focus,
+  .vc-status-select:focus,
+  .vc-remarks-input:focus {
+    background: transparent !important;
+  }
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
