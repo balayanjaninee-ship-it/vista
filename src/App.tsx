@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Bell,
   CalendarCheck2,
-  CalendarDays,
   CarFront,
   Check,
   CheckCircle2,
@@ -13,19 +12,15 @@ import {
   CircleUserRound,
   ClipboardCheck,
   Clock3,
-  Database,
   Download,
   Eye,
   EyeOff,
-  Flag,
-  Files,
   Fuel,
   Gauge,
   Heart,
   KeyRound,
   LayoutDashboard,
   Leaf,
-  Lightbulb,
   LogOut,
   MapPin,
   Menu,
@@ -38,7 +33,6 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
-  Target,
   UserRound,
   Users,
   Wrench,
@@ -53,6 +47,7 @@ import panelco3Logo from "./assets/panelco3-logo.png";
 
 type Role = "Administrator" | "Personnel";
 type View = "dashboard" | "availability" | "monitoring" | "management" | "users" | "settings";
+
 
 const palette = ["#F4BE38", "#EDDA5E", "#71951E", "#587529"];
 
@@ -174,147 +169,12 @@ function Landing({ onLogin }: { onLogin: () => void }) {
           </p>
         </div>
         <div className="capabilities-intro capabilities-premium">
-          <span className="capabilities-premium__label">01 / WHAT VISTA OFFERS</span>
           <h2 className="capabilities-premium__heading">
-            Everything your fleet needs.
-            <br />
-            One connected platform.
           </h2>
-          <p className="capabilities-premium__desc">
-            From vehicle scheduling to maintenance records, VISTA brings essential fleet operations
-            together in one organized platform.
-          </p>
-        </div>
-        <div className="capabilities-showcase" id="capabilities">
-          <article className="capability-featured">
-            <span className="capability-featured__num">01</span>
-            <div className="capability-featured__icon">
-              <CalendarDays size={28} />
-            </div>
-            <h3>VEHICLE SCHEDULING</h3>
-            <p>
-              Organize vehicle schedules and reservations to avoid conflicts and coordinate vehicle
-              usage across departments.
-            </p>
-            <span className="capability-featured__arrow">?</span>
-          </article>
-          {[
-            ["02", "VEHICLE AVAILABILITY", "Check vehicle availability and status before borrowing. Identify available vehicles, including those assigned to other departments.", CarFront],
-            ["03", "DIGITAL DOCUMENTATION", "Prepare, preview, and print essential vehicle documents, including the Daily Driver's Trip Ticket, Daily Vehicle Inspection Checklist, Four-View Vehicle Sketch, and Gate Pass.", Files],
-            ["04", "TRIP MONITORING", "Monitor vehicle departures, returns, active trips, overdue trips, and completed trip records.", Route],
-            ["05", "MAINTENANCE MANAGEMENT", "Organize maintenance schedules, service records, and repair history while keeping track of vehicles undergoing maintenance.", Wrench],
-            ["06", "CENTRALIZED RECORDKEEPING", "Keep vehicle information, schedules, documentation, trip records, and maintenance history organized in one accessible platform.", Database],
-          ].map(([num, title, desc, Icon]) => (
-            <article className="capability-support" key={title as string}>
-              <span className="capability-support__num">{num as string}</span>
-              <div className="capability-support__icon">
-                {(() => {
-                  const I = Icon as React.ComponentType<{ size?: number }>;
-                  return <I size={18} />;
-                })()}
-              </div>
-              <h3>{title as string}</h3>
-              <p>{desc as string}</p>
-            </article>
-          ))}
         </div>
       </section>
 
       <section className="about-vista-section" id="about">
-        <div className="about-premium-intro">
-          <div className="about-premium-intro__left">
-            <span className="about-premium-label">02 / ABOUT VISTA</span>
-            <h2 className="about-premium-heading">
-              More than vehicle records.
-              <br />
-              A smarter way to manage operations.
-            </h2>
-          </div>
-          <div className="about-premium-intro__right">
-            <p>
-              VISTA (Vehicle Information, Scheduling, Tracking, and Administration) is a
-              centralized vehicle management platform designed for PANELCO III.
-            </p>
-            <p>
-              It aims to improve how company vehicles are organized, monitored, and maintained by
-              bringing essential vehicle information and operational records into one accessible
-              system.
-            </p>
-            <p>
-              From checking vehicle availability and organizing schedules to preparing required
-              documents, monitoring trips, and managing maintenance records, VISTA provides a more
-              structured approach to everyday vehicle operations.
-            </p>
-            <p>
-              By reducing reliance on scattered records and manual information retrieval, VISTA aims
-              to support better coordination, improved recordkeeping, and more efficient fleet
-              management.
-            </p>
-          </div>
-        </div>
-
-        <div className="about-premium-image">
-          <img src={heroImage} alt="PANELCO III fleet vehicle" />
-        </div>
-
-        <div className="about-premium-drives">
-          <div className="about-premium-drives__header">
-            <h3 className="about-premium-drives__title">WHAT DRIVES VISTA</h3>
-            <p className="about-premium-drives__subtitle">
-              Our foundation, direction, and guiding principles.
-            </p>
-          </div>
-          <div className="about-premium-drives__cols">
-            <div className="about-premium-drive">
-              <div className="about-premium-drive__icon">
-                <Flag size={28} />
-              </div>
-              <span className="about-premium-drive__num">01</span>
-              <h4>MISSION</h4>
-              <span className="about-premium-drive__divider" />
-              <p>
-                To streamline vehicle-related processes through accessible digital tools, organized
-                documentation, accurate monitoring, and efficient maintenance record management.
-              </p>
-            </div>
-            <div className="about-premium-drive__sep" />
-            <div className="about-premium-drive">
-              <div className="about-premium-drive__icon">
-                <Lightbulb size={28} />
-              </div>
-              <span className="about-premium-drive__num">02</span>
-              <h4>VISION</h4>
-              <span className="about-premium-drive__divider" />
-              <p>
-                To become a reliable and efficient vehicle management platform that supports
-                organized operations, responsible vehicle utilization, and better fleet
-                administration within PANELCO III.
-              </p>
-            </div>
-            <div className="about-premium-drive__sep" />
-            <div className="about-premium-drive">
-              <div className="about-premium-drive__icon">
-                <Target size={28} />
-              </div>
-              <span className="about-premium-drive__num">03</span>
-              <h4>OBJECTIVES</h4>
-              <span className="about-premium-drive__divider" />
-              <ul className="about-premium-drive__list">
-                {[
-                  "Centralize vehicle information and operational records.",
-                  "Improve vehicle availability checking and scheduling.",
-                  "Simplify preparation and retrieval of vehicle documents.",
-                  "Monitor vehicle usage, departures, and returns.",
-                  "Organize vehicle maintenance and repair history.",
-                  "Support better coordination among departments.",
-                ].map((obj) => (
-                  <li key={obj}>{obj}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-
       </section>
 
       <footer className="landing-footer">

@@ -19,34 +19,38 @@ const vehicles = [
   {
     name: "Toyota Hilux",
     plate: "NBO 4831",
-    type: "Pickup Truck",
+    type: "pickup",
     status: "Available",
     distance: "—",
     image: "TH",
+    department: "ASD",
   },
   {
     name: "Toyota Hiace",
     plate: "NCR 7218",
-    type: "Passenger Van",
+    type: "commuter van",
     status: "Available",
     distance: "—",
     image: "TH",
+    department: "ISD",
   },
   {
     name: "Toyota Innova",
     plate: "NCP 5271",
-    type: "MPV",
+    type: "innova/revo",
     status: "Available",
     distance: "—",
     image: "TI",
+    department: "TSD",
   },
   {
     name: "Mitsubishi Montero",
     plate: "NIA 3056",
-    type: "SUV",
+    type: "van",
     status: "Currently In Use",
     distance: "—",
     image: "MM",
+    department: "FSD",
   },
 ];
 
@@ -95,9 +99,25 @@ export default function VehicleAvailability() {
   const firstDayOffset = new Date(calYear, calMonth, 1).getDay();
 
   const [search, setSearch] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("all");
+  const [vehicleTypeFilter, setVehicleTypeFilter] = useState("all");
+  const [deptDropdownOpen, setDeptDropdownOpen] = useState(false);
+  const [typeDropdownOpen, setTypeDropdownOpen] = useState(false);
   useEffect(() => {
     setDocFields((prev) => ({ ...prev, vehicle: selected ?? prev.vehicle }));
   }, [selected]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const target = event.target as HTMLElement;
+      if (!target.closest(".dept-dropdown") && !target.closest(".type-dropdown")) {
+        setDeptDropdownOpen(false);
+        setTypeDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
   useEffect(() => {
     setDocFields((prev) => ({
       ...prev,
@@ -117,8 +137,10 @@ export default function VehicleAvailability() {
   }, [selectedDates]);
   const filtered = vehicles.filter(
     (v) =>
-      v.name.toLowerCase().includes(search.toLowerCase()) ||
-      v.plate.toLowerCase().includes(search.toLowerCase()),
+      (departmentFilter === "all" || v.department === departmentFilter) &&
+      (vehicleTypeFilter === "all" || v.type === vehicleTypeFilter) &&
+      (v.name.toLowerCase().includes(search.toLowerCase()) ||
+        v.plate.toLowerCase().includes(search.toLowerCase())),
   );
 
   const selectVehicle = (name: string, status: string) => {
@@ -172,12 +194,91 @@ export default function VehicleAvailability() {
                 placeholder="Search vehicle or plate number..."
               />
             </div>
-            <button>
-              <SlidersHorizontal size={16} /> All departments <ChevronDown size={14} />
-            </button>
-            <button>
-              Vehicle type <ChevronDown size={14} />
-            </button>
+            <div className="dept-dropdown">
+              <button
+                className="dept-button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeptDropdownOpen(!deptDropdownOpen);
+                }}
+              >
+                <SlidersHorizontal size={16} />
+                {departmentFilter === "all" ? "All departments" : departmentFilter}
+                <ChevronDown size={14} />
+              </button>
+              {deptDropdownOpen && (
+                <div className="dept-dropdown-menu">
+                  <div
+                    className={`dept-option ${departmentFilter === "all" ? "selected" : ""}`}
+                    onClick={() => {
+                      setDepartmentFilter("all");
+                      setDeptDropdownOpen(false);
+                    }}
+                  >
+                    All departments
+                  </div>
+                  {["ASD", "ISD", "TSD", "FSD", "CSD", "SAD", "OGM"].map((dept) => (
+                    <div
+                      key={dept}
+                      className={`dept-option ${departmentFilter === dept ? "selected" : ""}`}
+                      onClick={() => {
+                        setDepartmentFilter(dept);
+                        setDeptDropdownOpen(false);
+                      }}
+                    >
+                      {dept}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="type-dropdown">
+              <button
+                className="type-button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setTypeDropdownOpen(!typeDropdownOpen);
+                }}
+              >
+                <Car size={16} />
+                {vehicleTypeFilter === "all" ? "Vehicle type" : vehicleTypeFilter.charAt(0).toUpperCase() + vehicleTypeFilter.slice(1)}
+                <ChevronDown size={14} />
+              </button>
+              {typeDropdownOpen && (
+                <div className="type-dropdown-menu">
+                  <div
+                    className={`type-option ${vehicleTypeFilter === "all" ? "selected" : ""}`}
+                    onClick={() => {
+                      setVehicleTypeFilter("all");
+                      setTypeDropdownOpen(false);
+                    }}
+                  >
+                    All types
+                  </div>
+                  {[
+                    "commuter van",
+                    "van",
+                    "pickup",
+                    "innova/revo",
+                    "L300/foton/harabas",
+                    "nhr/travis/super carry",
+                    "ipv",
+                    "manlift",
+                  ].map((type) => (
+                    <div
+                      key={type}
+                      className={`type-option ${vehicleTypeFilter === type ? "selected" : ""}`}
+                      onClick={() => {
+                        setVehicleTypeFilter(type);
+                        setTypeDropdownOpen(false);
+                      }}
+                    >
+                      {type.charAt(0).toUpperCase() + type.slice(1)}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
           <div className="vehicle-cards">
             {filtered.map((v) => (

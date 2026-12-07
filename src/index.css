@@ -3765,3 +3765,125 @@ EOF
   border-color: rgba(32, 39, 25, .2);
 }
 
+/* Department dropdown (Vehicle Availability) */
+.dept-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dept-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 9px;
+  color: #666d61;
+  cursor: pointer;
+}
+
+.dept-button:hover {
+  background: #f7f8f4;
+  border-color: var(--olive);
+  color: var(--ink);
+}
+
+.dept-button svg {
+  width: 14px;
+}
+
+.dept-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 140px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  box-shadow: 0 10px 30px rgba(22, 30, 15, 0.12);
+  z-index: 100;
+  overflow: hidden;
+}
+
+.dept-option {
+  padding: 8px 12px;
+  font-size: 9px;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dept-option:hover {
+  background: #f7f8f4;
+}
+
+.dept-option.selected {
+  background: #eff3e5;
+  color: var(--olive);
+  font-weight: 700;
+}
+
+/* Vehicle type dropdown (Vehicle Availability) */
+.type-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.type-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 9px;
+  color: #666d61;
+  cursor: pointer;
+}
+
+.type-button:hover {
+  background: #f7f8f4;
+  border-color: var(--olive);
+  color: var(--ink);
+}
+
+.type-button svg {
+  width: 14px;
+}
+
+.type-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 180px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  box-shadow: 0 10px 30px rgba(22, 30, 15, 0.12);
+  z-index: 100;
+  overflow: hidden;
+}
+
+.type-option {
+  padding: 8px 12px;
+  font-size: 9px;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.type-option:hover {
+  background: #f7f8f4;
+}
+
+.type-option.selected {
+  background: #eff3e5;
+  color: var(--olive);
+  font-weight: 700;
+}
+
+/* Vehicle type dropdown (Vehicle Availability) */
+
