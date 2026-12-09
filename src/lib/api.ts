@@ -20,6 +20,11 @@ import {
   type ChecklistResponse,
   type NewChecklistResponse,
   type AuditLog,
+  type NewAuditLog,
+  type VehicleLocation,
+  type NewVehicleLocation,
+  type VehicleLocationHistory,
+  type TripRoute,
   type ServiceResult,
 } from "@/types/database";
 
@@ -173,6 +178,36 @@ export class VistaAPI {
   async listActiveTrips(actorId: string): Promise<ServiceResult<ActiveTrip[]>> {
     const res = await request(`${API_BASE}/active-trips`);
     return handleJson<ActiveTrip[]>(res);
+  }
+
+  /* ---------- Vehicle Locations ---------- */
+
+  async listVehicleLocations(actorId: string): Promise<ServiceResult<VehicleLocation[]>> {
+    const res = await request(`${API_BASE}/vehicle-locations`);
+    return handleJson<VehicleLocation[]>(res);
+  }
+
+  async getVehicleLocation(vehicleId: string): Promise<ServiceResult<VehicleLocation>> {
+    const res = await request(`${API_BASE}/vehicle-locations/${vehicleId}`);
+    return handleJson<VehicleLocation>(res);
+  }
+
+  async updateVehicleLocation(input: NewVehicleLocation, actorId: string): Promise<ServiceResult<VehicleLocation>> {
+    const res = await request(`${API_BASE}/vehicle-locations`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    return handleJson<VehicleLocation>(res);
+  }
+
+  async listVehicleLocationHistory(vehicleId: string, limit = 100): Promise<ServiceResult<VehicleLocationHistory[]>> {
+    const res = await request(`${API_BASE}/vehicle-location-history/${vehicleId}?limit=${limit}`);
+    return handleJson<VehicleLocationHistory[]>(res);
+  }
+
+  async listTripRoutes(tripId: string): Promise<ServiceResult<TripRoute[]>> {
+    const res = await request(`${API_BASE}/trip-routes/${tripId}`);
+    return handleJson<TripRoute[]>(res);
   }
 
   /* ---------- Maintenance ---------- */

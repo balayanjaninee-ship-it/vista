@@ -183,6 +183,49 @@ CREATE TABLE audit_logs (
   CONSTRAINT fk_audit_logs_user FOREIGN KEY (user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------------------------
+-- 10. VEHICLE LOCATIONS (current GPS coordinates per vehicle)
+-- ---------------------------------------------------------------------------
+CREATE TABLE vehicle_locations (
+  id              CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  vehicle_id      CHAR(36) NOT NULL UNIQUE,
+  latitude        DECIMAL(10, 8) NOT NULL,
+  longitude       DECIMAL(11, 8) NOT NULL,
+  accuracy        DECIMAL(5, 2),           -- meters
+  source          ENUM('gps', 'manual', 'mobile') NOT NULL DEFAULT 'manual',
+  updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_by      CHAR(36),
+  CONSTRAINT fk_locations_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
+  CONSTRAINT fk_locations_updated_by FOREIGN KEY (updated_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------------
+-- 11. VEHICLE LOCATION HISTORY (historical location updates)
+-- ---------------------------------------------------------------------------
+CREATE TABLE vehicle_location_history (
+  id          CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  vehicle_id  CHAR(36) NOT NULL,
+  latitude    DECIMAL(10, 8) NOT NULL,
+  longitude   DECIMAL(11, 8) NOT NULL,
+  accuracy    DECIMAL(5, 2),
+  source      ENUM('gps', 'manual', 'mobile') NOT NULL DEFAULT 'manual',
+  recorded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_location_history_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------------
+-- 12. TRIP ROUTES (GPS route history for active/completed trips)
+-- ---------------------------------------------------------------------------
+CREATE TABLE trip_routes (
+  id           CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  trip_id      CHAR(36) NOT NULL,
+  latitude     DECIMAL(10, 8) NOT NULL,
+  longitude    DECIMAL(11, 8) NOT NULL,
+  recorded_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  sequence     INT UNSIGNED NOT NULL DEFAULT 0,
+  CONSTRAINT fk_trip_routes_trip FOREIGN KEY (trip_id) REFERENCES active_trips(id)
+) ENGINE=InnoDB;
+
 -- ============================================================================
 -- INDEXES
 -- ============================================================================
@@ -212,6 +255,12 @@ CREATE INDEX idx_checklist_responses_document ON checklist_responses(document_id
 CREATE INDEX idx_audit_logs_user     ON audit_logs(user_id);
 CREATE INDEX idx_audit_logs_entity   ON audit_logs(entity_type, entity_id);
 CREATE INDEX idx_audit_logs_created  ON audit_logs(created_at);
+
+CREATE INDEX idx_vehicle_locations_vehicle ON vehicle_locations(vehicle_id);
+CREATE INDEX idx_vehicle_location_history_vehicle ON vehicle_location_history(vehicle_id);
+CREATE INDEX idx_vehicle_location_history_recorded ON vehicle_location_history(recorded_at);
+CREATE INDEX idx_trip_routes_trip ON trip_routes(trip_id);
+CREATE INDEX idx_trip_routes_sequence ON trip_routes(trip_id, sequence);
 
 -- ============================================================================
 -- COMMENTS

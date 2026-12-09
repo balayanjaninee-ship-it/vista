@@ -209,6 +209,59 @@ export type AuditLog = {
 export type NewAuditLog = Omit<AuditLog, "id">;
 
 /* ============================================================================
+   Vehicle Location types (map / GPS tracking)
+   ============================================================================ */
+
+export type LocationSource = "gps" | "manual" | "mobile";
+
+export type VehicleLocation = {
+  id: string;
+  vehicle_id: string;
+  latitude: number;
+  longitude: number;
+  accuracy: number | null;
+  source: LocationSource;
+  updated_at: string;
+  updated_by: string | null;
+  /* Joined vehicle fields */
+  name?: string;
+  plate_number?: string;
+  vehicle_type?: string;
+  department?: string;
+  status?: VehicleStatus;
+  assigned_custodian?: string | null;
+  image_code?: string | null;
+  color?: string | null;
+};
+
+export type VehicleLocationHistory = {
+  id: string;
+  vehicle_id: string;
+  latitude: number;
+  longitude: number;
+  accuracy: number | null;
+  source: LocationSource;
+  recorded_at: string;
+};
+
+export type TripRoute = {
+  id: string;
+  trip_id: string;
+  latitude: number;
+  longitude: number;
+  recorded_at: string;
+  sequence: number;
+};
+
+export type NewVehicleLocation = {
+  vehicle_id: string;
+  latitude: number;
+  longitude: number;
+  accuracy?: number | null;
+  source?: LocationSource;
+};
+
+/* ============================================================================
    Result types for service layer
    ============================================================================ */
 

@@ -203,6 +203,12 @@ CREATE INDEX idx_audit_logs_user     ON audit_logs(user_id);
 CREATE INDEX idx_audit_logs_entity   ON audit_logs(entity_type, entity_id);
 CREATE INDEX idx_audit_logs_created  ON audit_logs(created_at);
 
+CREATE INDEX idx_vehicle_locations_vehicle ON vehicle_locations(vehicle_id);
+CREATE INDEX idx_vehicle_location_history_vehicle ON vehicle_location_history(vehicle_id);
+CREATE INDEX idx_vehicle_location_history_recorded ON vehicle_location_history(recorded_at);
+CREATE INDEX idx_trip_routes_trip ON trip_routes(trip_id);
+CREATE INDEX idx_trip_routes_sequence ON trip_routes(trip_id, sequence);
+
 -- ============================================================================
 -- ROW-LEVEL SECURITY (RLS) POLICIES
 -- ============================================================================
@@ -238,6 +244,11 @@ CREATE POLICY audit_insert_only ON audit_logs FOR INSERT TO PUBLIC WITH CHECK (t
 CREATE POLICY audit_no_update ON audit_logs FOR UPDATE TO PUBLIC USING (false);
 CREATE POLICY audit_no_delete ON audit_logs FOR DELETE TO PUBLIC USING (false);
 
+-- Vehicle locations: admins manage, all authenticated can read
+CREATE POLICY admin_all ON vehicle_locations FOR ALL TO PUBLIC USING (true);
+CREATE POLICY admin_all ON vehicle_location_history FOR ALL TO PUBLIC USING (true);
+CREATE POLICY admin_all ON trip_routes FOR ALL TO PUBLIC USING (true);
+
 -- ============================================================================
 -- UPDATED_AT TRIGGERS (auto-update timestamp on row changes)
 -- ============================================================================
@@ -254,6 +265,7 @@ CREATE TRIGGER trg_vehicles_updated_at BEFORE UPDATE ON vehicles FOR EACH ROW EX
 CREATE TRIGGER trg_reservations_updated_at BEFORE UPDATE ON trip_reservations FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_active_trips_updated_at BEFORE UPDATE ON active_trips FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_documents_updated_at BEFORE UPDATE ON trip_documents FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_locations_updated_at BEFORE UPDATE ON vehicle_locations FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 COMMENT ON TABLE users IS 'System users with role-based access control.';
 COMMENT ON TABLE vehicles IS 'Fleet vehicle inventory (soft-deleted).';
@@ -262,3 +274,45 @@ COMMENT ON TABLE active_trips IS 'Currently active trips for monitoring view.';
 COMMENT ON TABLE maintenance_records IS 'Vehicle maintenance and service history.';
 COMMENT ON TABLE trip_documents IS 'Generated trip documents (ticket, checklist, inspection).';
 COMMENT ON TABLE audit_logs IS 'Immutable audit trail of all system actions.';
+COMMENT ON TABLE vehicle_locations IS 'Current GPS coordinates per vehicle.';
+COMMENT ON TABLE vehicle_location_history IS 'Historical vehicle location updates.';
+COMMENT ON TABLE trip_routes IS 'GPS route history for trips.';
+
+-- ---------------------------------------------------------------------------
+-- 10. VEHICLE LOCATIONS (current GPS coordinates per vehicle)
+-- ---------------------------------------------------------------------------
+CREATE TABLE vehicle_locations (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  vehicle_id      UUID NOT NULL REFERENCES vehicles(id) UNIQUE,
+  latitude        NUMERIC(10, 8) NOT NULL,
+  longitude       NUMERIC(11, 8) NOT NULL,
+  accuracy        NUMERIC(5, 2),
+  source          VARCHAR(20) NOT NULL DEFAULT 'manual' CHECK (source IN ('gps', 'manual', 'mobile')),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_by      UUID REFERENCES users(id)
+);
+
+-- ---------------------------------------------------------------------------
+-- 11. VEHICLE LOCATION HISTORY (historical location updates)
+-- ---------------------------------------------------------------------------
+CREATE TABLE vehicle_location_history (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  vehicle_id  UUID NOT NULL REFERENCES vehicles(id),
+  latitude    NUMERIC(10, 8) NOT NULL,
+  longitude   NUMERIC(11, 8) NOT NULL,
+  accuracy    NUMERIC(5, 2),
+  source      VARCHAR(20) NOT NULL DEFAULT 'manual' CHECK (source IN ('gps', 'manual', 'mobile')),
+  recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ---------------------------------------------------------------------------
+-- 12. TRIP ROUTES (GPS route history for active/completed trips)
+-- ---------------------------------------------------------------------------
+CREATE TABLE trip_routes (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  trip_id      UUID NOT NULL REFERENCES active_trips(id),
+  latitude     NUMERIC(10, 8) NOT NULL,
+  longitude    NUMERIC(11, 8) NOT NULL,
+  recorded_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  sequence     INT NOT NULL DEFAULT 0
+);

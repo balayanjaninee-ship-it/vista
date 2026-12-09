@@ -362,6 +362,127 @@ app.get('/api/active-trips', authenticateToken, async (req, res) => {
 });
 
 /* ------------------------------------------------------------------ */
+/*  VEHICLE LOCATIONS                                                 */
+/* ------------------------------------------------------------------ */
+
+app.get('/api/vehicle-locations', authenticateToken, async (req, res) => {
+  try {
+    const locations = await query(`
+      SELECT vl.*, v.name, v.plate_number, v.vehicle_type, v.department, v.status,
+             v.assigned_custodian, v.image_code, v.color
+      FROM vehicle_locations vl
+      JOIN vehicles v ON vl.vehicle_id = v.id
+      WHERE v.is_deleted = FALSE
+      ORDER BY v.name ASC
+    `);
+    res.json(locations);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch vehicle locations' });
+  }
+});
+
+app.get('/api/vehicle-locations/:vehicleId', authenticateToken, async (req, res) => {
+  try {
+    const { vehicleId } = req.params;
+    const locations = await query(`
+      SELECT vl.*, v.name, v.plate_number, v.vehicle_type, v.department, v.status,
+             v.assigned_custodian, v.image_code, v.color
+      FROM vehicle_locations vl
+      JOIN vehicles v ON vl.vehicle_id = v.id
+      WHERE vl.vehicle_id = ?
+    `, [vehicleId]);
+    if (locations.length === 0) {
+      return res.status(404).json({ error: 'Vehicle location not found' });
+    }
+    res.json(locations[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch vehicle location' });
+  }
+});
+
+app.post('/api/vehicle-locations', authenticateToken, async (req, res) => {
+  try {
+    const { vehicle_id, latitude, longitude, accuracy, source = 'manual' } = req.body;
+
+    if (!vehicle_id || latitude === undefined || longitude === undefined) {
+      return res.status(400).json({ error: 'vehicle_id, latitude, and longitude are required' });
+    }
+
+    // Verify vehicle exists
+    const [vehicle] = await query('SELECT id FROM vehicles WHERE id = ? AND is_deleted = FALSE', [vehicle_id]);
+    if (!vehicle) {
+      return res.status(404).json({ error: 'Vehicle not found' });
+    }
+
+    // Upsert location
+    const existing = await query('SELECT id FROM vehicle_locations WHERE vehicle_id = ?', [vehicle_id]);
+
+    if (existing.length > 0) {
+      await pool.query(
+        `UPDATE vehicle_locations SET latitude = ?, longitude = ?, accuracy = ?, source = ?,
+          updated_at = NOW(), updated_by = ? WHERE vehicle_id = ?`,
+        [latitude, longitude, accuracy || null, source, req.user.id, vehicle_id]
+      );
+      // Insert history record
+      await pool.query(
+        `INSERT INTO vehicle_location_history (vehicle_id, latitude, longitude, accuracy, source, recorded_at)
+         VALUES (?, ?, ?, ?, ?, NOW())`,
+        [vehicle_id, latitude, longitude, accuracy || null, source]
+      );
+    } else {
+      const id = require('crypto').randomUUID();
+      await pool.query(
+        `INSERT INTO vehicle_locations (id, vehicle_id, latitude, longitude, accuracy, source, updated_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [id, vehicle_id, latitude, longitude, accuracy || null, source, req.user.id]
+      );
+      await pool.query(
+        `INSERT INTO vehicle_location_history (vehicle_id, latitude, longitude, accuracy, source, recorded_at)
+         VALUES (?, ?, ?, ?, ?, NOW())`,
+        [vehicle_id, latitude, longitude, accuracy || null, source]
+      );
+    }
+
+    res.json({ message: 'Location updated successfully' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to update vehicle location' });
+  }
+});
+
+app.get('/api/vehicle-location-history/:vehicleId', authenticateToken, async (req, res) => {
+  try {
+    const { vehicleId } = req.params;
+    const limit = parseInt(req.query.limit) || 100;
+    const history = await query(
+      `SELECT * FROM vehicle_location_history WHERE vehicle_id = ?
+       ORDER BY recorded_at DESC LIMIT ?`,
+      [vehicleId, limit]
+    );
+    res.json(history);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch location history' });
+  }
+});
+
+app.get('/api/trip-routes/:tripId', authenticateToken, async (req, res) => {
+  try {
+    const { tripId } = req.params;
+    const routes = await query(
+      `SELECT * FROM trip_routes WHERE trip_id = ? ORDER BY sequence ASC, recorded_at ASC`,
+      [tripId]
+    );
+    res.json(routes);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch trip route' });
+  }
+});
+
+/* ------------------------------------------------------------------ */
 /*  MAINTENANCE                                                       */
 /* ------------------------------------------------------------------ */
 

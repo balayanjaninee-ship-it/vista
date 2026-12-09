@@ -87,6 +87,11 @@ Expected response: `{"status":"ok","database":"connected"}`
 | GET | `/api/reservations` | Authenticated | List trip reservations |
 | POST | `/api/reservations` | Authenticated | Create reservation |
 | GET | `/api/active-trips` | Authenticated | List active trips |
+| GET | `/api/vehicle-locations` | Authenticated | List all vehicle GPS locations with vehicle info |
+| GET | `/api/vehicle-locations/:vehicleId` | Authenticated | Get location for a specific vehicle |
+| POST | `/api/vehicle-locations` | Authenticated | Create/update vehicle location (GPS, manual, or mobile source) |
+| GET | `/api/vehicle-location-history/:vehicleId` | Authenticated | Get location history for a vehicle |
+| GET | `/api/trip-routes/:tripId` | Authenticated | Get GPS route points for a trip |
 | GET | `/api/maintenance` | Authenticated | List maintenance records |
 | POST | `/api/maintenance` | Authenticated | Create maintenance record |
 | GET | `/api/documents` | Authenticated | List trip documents |
