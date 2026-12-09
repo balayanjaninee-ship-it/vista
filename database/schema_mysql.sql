@@ -49,7 +49,7 @@ CREATE TABLE vehicles (
   assigned_custodian    VARCHAR(100),
   registration_expiration DATE,
   insurance_expiration  DATE,
-  condition             VARCHAR(30),
+  `condition`           VARCHAR(30),
   last_maintenance_date DATE,
   next_maintenance_date DATE,
   maintenance_status    VARCHAR(30),

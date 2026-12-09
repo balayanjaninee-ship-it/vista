@@ -9,7 +9,7 @@ INSERT INTO users (username, password_hash, role, full_name, employee_id, email,
   ('personnel', '$2b$10$R3fZ7vL9mN2pQ4wX6yB8uO1cD3eF5gH7iJ9kL0mN2oP4qR6sT8u', 'Personnel', 'Miguel Santos', 'P3-00345', 'miguel.santos@panelco3.org', 'Transport');
 
 -- Vehicles
-INSERT INTO vehicles (name, make, model, plate_number, vehicle_type, department, status, distance_km, image_code, year_model, color, fuel_type, seating_capacity, assigned_custodian, condition, created_by) VALUES
+INSERT INTO vehicles (name, make, model, plate_number, vehicle_type, department, status, distance_km, image_code, year_model, color, fuel_type, seating_capacity, assigned_custodian, `condition`, created_by) VALUES
   ('Toyota HiAce Commuter', 'Toyota', 'HiAce', 'SAB 2147', 'Passenger Van', 'Operations', 'Available', 48230, 'TH', 2020, 'White', 'Diesel', 14, 'Miguel Santos', 'Good', (SELECT id FROM users WHERE username = 'admin')),
   ('Isuzu D-Max LS', 'Isuzu', 'D-Max', 'CBN 8342', 'Utility Pickup', 'Engineering', 'In Transit', 35894, 'ID', 2019, 'Silver', 'Diesel', 5, 'Antonio Reyes', 'Good', (SELECT id FROM users WHERE username = 'admin')),
   ('Toyota Innova', 'Toyota', 'Innova', 'NCP 5271', 'MPV', 'General Services', 'Reserved', 51207, 'TI', 2021, 'White', 'Diesel', 7, 'Rosa Bautista', 'Good', (SELECT id FROM users WHERE username = 'admin')),
